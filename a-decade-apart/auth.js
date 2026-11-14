@@ -126,11 +126,46 @@
     },
     async sendMagicLink(email) {
       const supabase = await getClient();
+      const trimmed = (email || "").trim();
       const { error } = await supabase.auth.signInWithOtp({
-        email,
+        email: trimmed,
         options: { emailRedirectTo: currentPageUrl() }
       });
-      if (error) throw error;
+      if (error) {
+        if (error.status === 429) {
+          const err = new Error("登录邮件发送过于频繁。请查看邮箱里的最新邮件，或稍后再试。");
+          err.status = 429;
+          throw err;
+        }
+        throw error;
+      }
+    },
+    async verifyOtp(email, token) {
+      const supabase = await getClient();
+      const trimmedEmail = (email || "").trim();
+      const trimmedToken = (token || "").trim();
+      const { data, error } = await supabase.auth.verifyOtp({
+        email: trimmedEmail,
+        token: trimmedToken,
+        type: "email"
+      });
+      if (error) {
+        if (error.status === 429) {
+          const err = new Error("验证码尝试过于频繁，请稍后再试。");
+          err.status = 429;
+          throw err;
+        }
+        const err = new Error("验证码不正确或已失效，请检查最新邮件。");
+        err.status = error.status;
+        throw err;
+      }
+      if (!data?.session) {
+        throw new Error("验证码不正确或已失效，请检查最新邮件。");
+      }
+      return data;
+    },
+    async signInWithEmailCode(email, code) {
+      return this.verifyOtp(email, code);
     },
     async signInWithGoogle() {
       const supabase = await getClient();

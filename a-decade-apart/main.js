@@ -72,6 +72,9 @@ const el = {
   authSendLinkBtn: document.getElementById("auth-send-link-btn"),
   authEmailSentStep: document.getElementById("auth-email-sent-step"),
   authSentEmail: document.getElementById("auth-sent-email"),
+  authCodeInput: document.getElementById("auth-code-input"),
+  authVerifyCodeBtn: document.getElementById("auth-verify-code-btn"),
+  authResendBtn: document.getElementById("auth-resend-btn"),
   authRetryEmailBtn: document.getElementById("auth-retry-email-btn"),
   authGoogleBtn: document.getElementById("auth-google-btn"),
   authAppleBtn: document.getElementById("auth-apple-btn"),
@@ -1829,6 +1832,10 @@ function renderAuthPanel(user) {
     // 刚登录：把当前总分立刻推一次，不用等下一次答对题才上榜。
     const totalXp = Object.values(state.skills).reduce((a, b) => a + b, 0);
     window.GameAuth.pushLeaderboard({ nickname: getNickname(user), totalXp });
+    if (el.authOverlay) {
+      el.authOverlay.classList.remove("visible");
+      resetAuthForm();
+    }
   }
   renderLeaderboard();
 }
@@ -1986,6 +1993,7 @@ el.achievementsCloseBtn.addEventListener("click", () => {
 function resetAuthForm() {
   el.authEmailStep.classList.remove("hidden");
   el.authEmailSentStep.classList.add("hidden");
+  if (el.authCodeInput) el.authCodeInput.value = "";
   el.authError.textContent = "";
 }
 
@@ -2005,9 +2013,19 @@ el.accountLoginBtn.addEventListener("click", () => {
 el.authCloseBtn.addEventListener("click", () => {
   el.authOverlay.classList.remove("visible");
 });
+el.authEmailInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    el.authSendLinkBtn.click();
+  }
+});
 el.authSendLinkBtn.addEventListener("click", async () => {
   const email = el.authEmailInput.value.trim();
   if (!email) return;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    el.authError.textContent = "邮箱格式不对";
+    return;
+  }
   el.authError.textContent = "";
   el.authSendLinkBtn.disabled = true;
   try {
@@ -2015,12 +2033,86 @@ el.authSendLinkBtn.addEventListener("click", async () => {
     el.authSentEmail.textContent = email;
     el.authEmailStep.classList.add("hidden");
     el.authEmailSentStep.classList.remove("hidden");
+    if (el.authCodeInput) {
+      el.authCodeInput.value = "";
+      el.authCodeInput.focus();
+    }
   } catch (e) {
-    el.authError.textContent = "发送失败，请检查邮箱地址后重试";
+    if (e && (e.status === 429 || (e.message && e.message.includes("频繁")))) {
+      el.authError.textContent = e.message || "登录邮件发送过于频繁。请查看邮箱里的最新邮件，或稍后再试。";
+    } else {
+      el.authError.textContent = (e && e.message) ? e.message : "发送失败，请检查邮箱地址后重试";
+    }
   } finally {
     el.authSendLinkBtn.disabled = false;
   }
 });
+
+async function handleVerifyCode() {
+  const email = (el.authSentEmail.textContent || el.authEmailInput.value).trim();
+  const rawCode = el.authCodeInput ? el.authCodeInput.value : "";
+  const code = rawCode.trim().replace(/\D/g, "");
+  if (!email) {
+    el.authError.textContent = "请输入邮箱地址";
+    return;
+  }
+  if (!code) {
+    el.authError.textContent = "请输入验证码";
+    return;
+  }
+  if (!/^\d{6,8}$/.test(code)) {
+    el.authError.textContent = "请输入 6-8 位数字验证码";
+    return;
+  }
+  el.authError.textContent = "";
+  if (el.authVerifyCodeBtn) el.authVerifyCodeBtn.disabled = true;
+  try {
+    await window.GameAuth.verifyOtp(email, code);
+    el.authOverlay.classList.remove("visible");
+    resetAuthForm();
+  } catch (e) {
+    if (e && (e.status === 429 || (e.message && e.message.includes("频繁")))) {
+      el.authError.textContent = e.message || "验证码尝试过于频繁，请稍后再试。";
+    } else {
+      el.authError.textContent = (e && e.message) ? e.message : "验证码不正确或已失效，请检查最新邮件。";
+    }
+  } finally {
+    if (el.authVerifyCodeBtn) el.authVerifyCodeBtn.disabled = false;
+  }
+}
+
+if (el.authVerifyCodeBtn) {
+  el.authVerifyCodeBtn.addEventListener("click", handleVerifyCode);
+}
+if (el.authCodeInput) {
+  el.authCodeInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleVerifyCode();
+    }
+  });
+}
+if (el.authResendBtn) {
+  el.authResendBtn.addEventListener("click", async () => {
+    const email = (el.authSentEmail.textContent || el.authEmailInput.value).trim();
+    if (!email) return;
+    el.authError.textContent = "";
+    el.authResendBtn.disabled = true;
+    try {
+      await window.GameAuth.sendMagicLink(email);
+      el.authError.textContent = "验证码已重新发送，请查收";
+      if (el.authCodeInput) el.authCodeInput.value = "";
+    } catch (e) {
+      if (e && (e.status === 429 || (e.message && e.message.includes("频繁")))) {
+        el.authError.textContent = e.message || "登录邮件发送过于频繁。请查看邮箱里的最新邮件，或稍后再试。";
+      } else {
+        el.authError.textContent = (e && e.message) ? e.message : "发送失败，请稍后重试";
+      }
+    } finally {
+      el.authResendBtn.disabled = false;
+    }
+  });
+}
 el.authRetryEmailBtn.addEventListener("click", resetAuthForm);
 el.authGoogleBtn.addEventListener("click", () => {
   el.authError.textContent = "";

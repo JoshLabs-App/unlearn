@@ -30,6 +30,8 @@ type AuthContextValue = {
   signInWithApple: () => Promise<void>;
   signInWithGoogle: () => Promise<void>;
   sendMagicLink: (email: string) => Promise<void>;
+  verifyOtp: (email: string, code: string) => Promise<{ ok: boolean; reason?: string }>;
+  signInWithEmailCode: (email: string, code: string) => Promise<{ ok: boolean; reason?: string }>;
   signOut: () => Promise<void>;
   deleteAccount: () => Promise<void>;
 };
@@ -87,12 +89,47 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const sendMagicLink = useCallback(async (email: string) => {
     const supabase = getSupabase();
     if (!supabase) throw new Error("Supabase is not configured");
+    const trimmed = email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      throw new Error("邮箱格式不对");
+    }
     const { error } = await supabase.auth.signInWithOtp({
-      email,
+      email: trimmed,
       options: { emailRedirectTo: supabaseAuthRedirectUri() },
     });
+    if (error?.status === 429) {
+      throw new Error("登录邮件发送过于频繁。请查看邮箱里的最新邮件，或稍后再试。");
+    }
     if (error) throw error;
   }, []);
+
+  const signInWithEmailCode = useCallback(
+    async (email: string, code: string): Promise<{ ok: boolean; reason?: string }> => {
+      const supabase = getSupabase();
+      if (!supabase) return { ok: false, reason: "登录暂不可用（未配置 Supabase）" };
+      const trimmedEmail = email.trim();
+      const trimmedCode = code.trim().replace(/\D/g, "");
+      if (!trimmedEmail) return { ok: false, reason: "请输入邮箱地址" };
+      if (!/^\d{6,8}$/.test(trimmedCode)) return { ok: false, reason: "请输入 6-8 位数字验证码" };
+      const { data, error } = await supabase.auth.verifyOtp({
+        email: trimmedEmail,
+        token: trimmedCode,
+        type: "email",
+      });
+      if (data?.session) {
+        setSession(data.session);
+        return { ok: true };
+      }
+      return {
+        ok: false,
+        reason:
+          error?.status === 429
+            ? "验证码尝试过于频繁，请稍后再试。"
+            : "验证码不正确或已失效，请检查最新邮件。",
+      };
+    },
+    [],
+  );
 
   const signOut = useCallback(async () => {
     await signOutSupabase();
@@ -118,6 +155,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signInWithApple,
       signInWithGoogle,
       sendMagicLink,
+      verifyOtp: signInWithEmailCode,
+      signInWithEmailCode,
       signOut,
       deleteAccount,
     }),
@@ -129,6 +168,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signInWithApple,
       signInWithGoogle,
       sendMagicLink,
+      signInWithEmailCode,
       signOut,
       deleteAccount,
     ],

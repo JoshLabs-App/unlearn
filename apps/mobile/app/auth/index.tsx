@@ -21,11 +21,18 @@ import { theme } from "@/lib/theme";
 
 export default function AuthScreen() {
   const router = useRouter();
-  const { appleAvailable, supabaseConfigured, signInWithApple, signInWithGoogle, sendMagicLink } =
-    useAuth();
+  const {
+    appleAvailable,
+    supabaseConfigured,
+    signInWithApple,
+    signInWithGoogle,
+    sendMagicLink,
+    signInWithEmailCode,
+  } = useAuth();
   const [email, setEmail] = useState("");
+  const [code, setCode] = useState("");
   const [sent, setSent] = useState(false);
-  const [busy, setBusy] = useState<"apple" | "google" | "email" | null>(null);
+  const [busy, setBusy] = useState<"apple" | "google" | "email" | "verify" | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   async function run(kind: "apple" | "google", fn: () => Promise<void>) {
@@ -41,15 +48,50 @@ export default function AuthScreen() {
     }
   }
 
-  async function handleSendLink() {
-    if (!email.trim()) return;
+  async function handleSendLink(isResend = false) {
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) return;
     setError(null);
     setBusy("email");
     try {
-      await sendMagicLink(email.trim());
+      await sendMagicLink(trimmedEmail);
       setSent(true);
+      if (isResend) {
+        setCode("");
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : "发送失败，请重试");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function handleVerifyCode() {
+    const trimmedEmail = email.trim();
+    const trimmedCode = code.trim().replace(/\D/g, "");
+    if (!trimmedEmail) {
+      setError("请输入邮箱地址");
+      return;
+    }
+    if (!trimmedCode) {
+      setError("请输入验证码");
+      return;
+    }
+    if (!/^\d{6,8}$/.test(trimmedCode)) {
+      setError("请输入 6-8 位数字验证码");
+      return;
+    }
+    setError(null);
+    setBusy("verify");
+    try {
+      const res = await signInWithEmailCode(trimmedEmail, trimmedCode);
+      if (res.ok) {
+        router.back();
+      } else {
+        setError(res.reason ?? "验证码不正确或已失效，请检查最新邮件。");
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "登录服务暂时不可用，请重试。");
     } finally {
       setBusy(null);
     }
@@ -99,8 +141,53 @@ export default function AuthScreen() {
 
           {sent ? (
             <View>
-              <Text style={styles.hint}>📧 已发送登录邮件到 {email}，请查收并点击邮件里的链接完成登录。</Text>
-              <Pressable style={styles.ghostButton} onPress={() => setSent(false)}>
+              <Text style={styles.hint}>
+                📧 登录邮件已发送到 {email}。可在下方输入 6-8 位验证码直接登录，或点击邮件里的链接完成登录。
+              </Text>
+              <TextInput
+                style={[styles.input, styles.codeInput]}
+                placeholder="输入 6-8 位验证码"
+                placeholderTextColor={theme.colors.textMuted}
+                autoCapitalize="none"
+                autoComplete="one-time-code"
+                keyboardType="number-pad"
+                inputMode="numeric"
+                maxLength={10}
+                value={code}
+                onChangeText={(text) => setCode(text.replace(/[^0-9]/g, "").slice(0, 8))}
+                onSubmitEditing={() => void handleVerifyCode()}
+              />
+              <Pressable
+                style={[
+                  styles.primaryButton,
+                  (busy === "verify" || !/^\d{6,8}$/.test(code.trim())) && styles.buttonDisabled,
+                ]}
+                disabled={busy !== null || !/^\d{6,8}$/.test(code.trim())}
+                onPress={() => void handleVerifyCode()}>
+                {busy === "verify" ? (
+                  <ActivityIndicator color={theme.colors.surface} />
+                ) : (
+                  <Text style={styles.primaryButtonText}>验证并登录</Text>
+                )}
+              </Pressable>
+              <Pressable
+                style={[styles.ghostButton, busy !== null && styles.buttonBusy]}
+                disabled={busy !== null}
+                onPress={() => void handleSendLink(true)}>
+                {busy === "email" ? (
+                  <ActivityIndicator color={theme.colors.text} />
+                ) : (
+                  <Text style={styles.ghostButtonText}>重新发送验证码</Text>
+                )}
+              </Pressable>
+              <Pressable
+                style={styles.ghostButton}
+                disabled={busy !== null}
+                onPress={() => {
+                  setSent(false);
+                  setCode("");
+                  setError(null);
+                }}>
                 <Text style={styles.ghostButtonText}>换一个邮箱</Text>
               </Pressable>
             </View>
@@ -115,6 +202,7 @@ export default function AuthScreen() {
                 keyboardType="email-address"
                 value={email}
                 onChangeText={setEmail}
+                onSubmitEditing={() => void handleSendLink()}
               />
               <Pressable
                 style={[styles.primaryButton, busy === "email" && styles.buttonBusy]}
@@ -181,6 +269,10 @@ const styles = StyleSheet.create({
     color: theme.colors.text,
     marginBottom: theme.spacing.sm,
   },
+  codeInput: {
+    marginTop: theme.spacing.sm,
+    letterSpacing: 2,
+  },
   primaryButton: {
     height: 48,
     borderRadius: theme.radius.md,
@@ -190,6 +282,7 @@ const styles = StyleSheet.create({
   },
   primaryButtonText: { color: theme.colors.surface, fontWeight: "700" },
   buttonBusy: { opacity: 0.7 },
+  buttonDisabled: { opacity: 0.5 },
   ghostButton: {
     marginTop: theme.spacing.sm,
     height: 44,

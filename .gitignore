@@ -28,3 +28,4 @@ shells/android/build/
 shells/android/app/build/
 shells/android/app/src/main/assets/web/
 shells/ios/UnlearnShell/Web/
+!web/scripts/

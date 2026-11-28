@@ -1,36 +1,49 @@
-import { ChevronRight, RefreshCw, Trash2, User } from 'lucide-react';
-import { useState } from 'react';
+import { RefreshCw } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
-import { getNativeVersion, getShellKind, invokeNative, isNativeShell } from '../bridge/native';
+import { getNativeVersion, invokeNative, isNativeShell } from '../bridge/native';
+import { ACHIEVEMENTS } from '../game/achievements';
 import { useGame } from '../game/GameContext';
+import { computePlayerLevel, totalXpAcrossBooks } from '../game/progress';
 
 export function MorePage() {
   const navigate = useNavigate();
-  const { user } = useAuth();
-  const { state, hideZh, toggleZh, setPlayerName, resetGame } = useGame();
-  const [nameInput, setNameInput] = useState(state?.playerName || '');
-  const [updateMsg, setUpdateMsg] = useState<string | null>(null);
+  const { user, loading, logout, removeAccount } = useAuth();
+  const { state, resetGame, hideZh, toggleZh, setPlayerName } = useGame();
+
+  const [editingName, setEditingName] = useState(false);
+  const [nameInput, setNameInput] = useState(state?.playerName ?? '');
   const [confirmReset, setConfirmReset] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [updateMsg, setUpdateMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!editingName) setNameInput(state?.playerName ?? '');
+  }, [state?.playerName, editingName]);
 
   if (!state) return null;
 
-  const shell = getShellKind();
-  const nativeVer = getNativeVersion();
+  const unlocked = new Set(state.unlockedAchievements ?? []);
+  const totalXp = totalXpAcrossBooks(state);
+  const playerLevel = computePlayerLevel(totalXp);
+
+  const saveName = () => {
+    setPlayerName(nameInput);
+    setEditingName(false);
+  };
 
   const checkManualUpdate = async () => {
     setUpdateMsg('正在检查…');
     try {
       if (isNativeShell()) {
         const res = await invokeNative<{ bundleId?: string; nativeVersion?: string }>('system.checkUpdate');
-        setUpdateMsg(`当前资源包：${res.bundleId || '内置'}（壳 v${res.nativeVersion || nativeVer || '2.0.0'}）`);
+        setUpdateMsg(`资源包 ${res.bundleId || '内置'} · 轻壳 v${res.nativeVersion || getNativeVersion() || '2.0.0'}`);
       } else {
         const res = await fetch(`/web-version.json?t=${Date.now()}`, { cache: 'no-store' });
         if (res.ok) {
           const data = (await res.json()) as { version?: string; build?: string };
-          setUpdateMsg(`已是最新版本 v${data.version || '2.0.0'}（${(data.build || '').slice(-8)}）`);
-        } else {
-          setUpdateMsg('当前处于离线模式');
+          setUpdateMsg(`已是最新 v${data.version || '2.0.0'}（${(data.build || '').slice(-8)}）`);
         }
       }
     } catch {
@@ -39,103 +52,183 @@ export function MorePage() {
   };
 
   return (
-    <div className="page-wrap stack-md">
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">更多</h1>
-          <p className="page-subtitle">账号同步、偏好设置与版本信息</p>
-        </div>
-      </div>
-
-      {/* 账号卡片 */}
-      <button type="button" className="card row-item" style={{ width: '100%', textAlign: 'left' }} onClick={() => navigate('/account')}>
-        <div className="inline-row">
-          <User size={20} />
-          <div>
-            <div style={{ fontWeight: 800 }}>{user ? user.email : '登录账号，多端同步进度'}</div>
-            <div className="muted">{user ? '云端存档已自动开启（Cloudflare D1）' : '免费使用 · 邮箱验证码 10 秒登录'}</div>
-          </div>
-        </div>
-        <ChevronRight size={18} />
-      </button>
-
-      {/* 昵称设置 */}
+    <div className="page-wrap">
+      <h2 className="section-heading" style={{ marginTop: 4 }}>
+        账号
+      </h2>
       <div className="card stack-sm">
-        <div style={{ fontWeight: 800 }}>玩家昵称（用于排行榜展示）</div>
-        <div className="inline-row">
-          <input
-            className="input"
-            value={nameInput}
-            maxLength={20}
-            onChange={(e) => setNameInput(e.target.value)}
-            placeholder="输入昵称"
-          />
-          <button type="button" className="btn-secondary" onClick={() => setPlayerName(nameInput)}>
-            保存
-          </button>
+        <div className="inline-row" style={{ gap: 12 }}>
+          <div className="avatar-level-badge">
+            <span>⭐</span>
+            <span>Lv.{playerLevel.level}</span>
+          </div>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            {editingName ? (
+              <div className="inline-row">
+                <input
+                  className="input"
+                  style={{ padding: '6px 10px' }}
+                  value={nameInput}
+                  maxLength={20}
+                  onChange={(e) => setNameInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') saveName();
+                  }}
+                  autoFocus
+                />
+                <button type="button" className="btn-secondary" onClick={saveName}>
+                  ✓
+                </button>
+                <button type="button" className="btn-ghost" onClick={() => setEditingName(false)}>
+                  ✕
+                </button>
+              </div>
+            ) : (
+              <button type="button" className="inline-row" onClick={() => setEditingName(true)}>
+                <span style={{ fontSize: 18, fontWeight: 800 }}>{state.playerName || '…'}</span>
+                <span>✏️</span>
+              </button>
+            )}
+            {loading ? (
+              <div className="muted">加载中…</div>
+            ) : user ? (
+              <div style={{ fontSize: 15, fontWeight: 700 }}>{user.email}</div>
+            ) : (
+              <div className="muted">登录后进度可跨设备同步</div>
+            )}
+          </div>
         </div>
+
+        {/* 彩色等级经验条 */}
+        <div className="stack-sm" style={{ gap: 5 }}>
+          <div className="progress-track" style={{ height: 7 }}>
+            <div className="progress-fill progress-fill--level" style={{ width: `${playerLevel.pct}%` }} />
+          </div>
+          <div style={{ fontSize: 12, fontWeight: 800, color: 'var(--gold-deep)' }}>
+            {playerLevel.xpIntoLevel}/{playerLevel.xpForNext} XP
+            <span className="muted" style={{ fontWeight: 600 }}>
+              {'  ·  还差 '}
+              {playerLevel.xpForNext - playerLevel.xpIntoLevel} 升到 Lv.{playerLevel.level + 1}
+            </span>
+          </div>
+        </div>
+
+        {loading ? null : user ? (
+          <>
+            <button type="button" className="btn-surface" onClick={() => void logout()}>
+              退出登录
+            </button>
+            {!confirmDelete ? (
+              <button type="button" className="btn-danger-text" onClick={() => setConfirmDelete(true)}>
+                删除账号
+              </button>
+            ) : (
+              <div className="stack-sm">
+                <div className="muted">删除后云端进度和排行榜成绩将永久清除，无法恢复。</div>
+                <div className="inline-row">
+                  <button
+                    type="button"
+                    className="btn-danger-outline"
+                    onClick={async () => {
+                      await removeAccount();
+                      resetGame();
+                      setConfirmDelete(false);
+                    }}
+                  >
+                    确认永久删除
+                  </button>
+                  <button type="button" className="btn-surface" onClick={() => setConfirmDelete(false)}>
+                    取消
+                  </button>
+                </div>
+              </div>
+            )}
+          </>
+        ) : (
+          <button type="button" className="btn-primary" onClick={() => navigate('/account')}>
+            登录账号
+          </button>
+        )}
       </div>
 
-      {/* 学习偏好 */}
+      <h2 className="section-heading">显示设置</h2>
       <div className="card">
+        <button type="button" className="row-item" style={{ width: '100%' }} onClick={toggleZh}>
+          <span style={{ fontSize: 15, fontWeight: 600 }}>对话中文翻译</span>
+          <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--accent)' }}>{hideZh ? '隐藏' : '显示'}</span>
+        </button>
         <div className="row-item">
           <div>
-            <div style={{ fontWeight: 800 }}>默认隐藏中文翻译</div>
-            <div className="muted">沉浸模式下先听/读英文，答对后再揭示中文</div>
-          </div>
-          <button type="button" className="btn-secondary" onClick={toggleZh}>
-            {hideZh ? '已开启' : '已关闭'}
-          </button>
-        </div>
-
-        <div className="row-item">
-          <div>
-            <div style={{ fontWeight: 800 }}>运行环境与版本</div>
-            <div className="muted">
-              {shell === 'ios' ? 'iOS 原生轻壳' : shell === 'android' ? 'Android 原生轻壳' : 'Web / PWA 静态内核'} · v2.0.0
-            </div>
+            <div style={{ fontSize: 15, fontWeight: 600 }}>检查更新</div>
             {updateMsg ? <div className="muted">{updateMsg}</div> : null}
           </div>
           <button type="button" className="btn-secondary" onClick={() => void checkManualUpdate()}>
-            <RefreshCw size={15} /> 检查更新
+            <RefreshCw size={14} /> v2.0.0
           </button>
         </div>
       </div>
 
-      {/* 关于与联系 */}
-      <div className="card stack-sm">
-        <div style={{ fontWeight: 800 }}>关于别学英语</div>
-        <div className="muted">
-          基于 Krashen 可理解输入与大量阅读理论打造的剧情化英语习得应用。免费使用，联系我们：hello@joshlabs.app
-        </div>
+      <h2 className="section-heading">
+        🏆 成就墙 <span className="section-heading-zh">{unlocked.size}/{ACHIEVEMENTS.length}</span>
+      </h2>
+      <div className="achieve-grid">
+        {ACHIEVEMENTS.map((a) => {
+          const done = unlocked.has(a.id);
+          return (
+            <div key={a.id} className={`achieve-card ${done ? 'achieve-card--done' : ''}`}>
+              <div className={`achieve-icon-badge ${done ? 'achieve-icon-badge--done' : ''}`}>{done ? a.icon : '🔒'}</div>
+              <div style={{ fontSize: 14, fontWeight: 800, color: done ? 'var(--text-primary)' : 'var(--text-muted)' }}>
+                {a.title}
+              </div>
+              <div className="muted" style={{ fontSize: 11, lineHeight: 1.4 }}>
+                {a.desc}
+              </div>
+            </div>
+          );
+        })}
       </div>
 
-      {/* 重置本地进度 */}
-      <div className="card stack-sm">
+      <div className="stack-sm" style={{ marginTop: 22 }}>
+        <button type="button" className="entry-card" onClick={() => navigate('/about')}>
+          <span style={{ fontSize: 24 }}>💡</span>
+          <div style={{ flex: 1 }}>
+            <div style={{ fontSize: 15, fontWeight: 700 }}>为什么做「别学英语」</div>
+            <div className="muted" style={{ fontSize: 12 }}>
+              我们的理念，和这个 App 想解决的问题
+            </div>
+          </div>
+          <span style={{ fontSize: 22, color: 'var(--accent)', fontWeight: 700 }}>›</span>
+        </button>
+      </div>
+
+      <div style={{ marginTop: 22 }}>
         {!confirmReset ? (
-          <button type="button" className="btn-danger" onClick={() => setConfirmReset(true)}>
-            <Trash2 size={15} /> 重置本地学习进度
+          <button type="button" className="btn-danger-outline" onClick={() => setConfirmReset(true)}>
+            重新开始游戏
           </button>
         ) : (
-          <div className="stack-sm">
-            <div style={{ fontWeight: 700 }}>确认清空当前设备的全部剧情进度和复习队列？</div>
+          <div className="card stack-sm">
+            <div style={{ fontWeight: 700 }}>确定清空这台设备上的全部学习进度？</div>
             <div className="inline-row">
               <button
                 type="button"
-                className="btn-danger"
+                className="btn-danger-outline"
                 onClick={() => {
                   resetGame();
                   setConfirmReset(false);
                 }}
               >
-                确认重置
+                确定重置
               </button>
-              <button type="button" className="btn-secondary" onClick={() => setConfirmReset(false)}>
+              <button type="button" className="btn-surface" onClick={() => setConfirmReset(false)}>
                 取消
               </button>
             </div>
           </div>
         )}
+        <div className="muted" style={{ textAlign: 'center', fontSize: 12, marginTop: 6 }}>
+          只清空这台设备上的进度，不会删除账号
+        </div>
       </div>
     </div>
   );

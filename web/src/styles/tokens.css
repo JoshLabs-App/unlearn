@@ -27,9 +27,11 @@
 
   --wrong: #cf5252;
   --wrong-soft: #fbe9e9;
+  --wrong-border: #f1c4c4;
   --wrong-deep: #a13939;
 
   --gold: #d9a63a;
+  --gold-bright: #ffd873;
   --gold-soft: #faedcf;
   --gold-deep: #a97c1f;
 
@@ -39,7 +41,7 @@
   --cefr-b1: #6a5acd;
   --cefr-b2: #a8477a;
 
-  /* 技能与场景多色系 */
+  /* 技能与场景 6 色系（与原版 theme.ts 1:1 对齐） */
   --palette-0: #3e8f4f;
   --palette-0-bg: #eef6ee;
   --palette-1: #3a7fb0;
@@ -55,8 +57,8 @@
 
   /* 遮罩与阴影 */
   --overlay-scrim: rgba(43, 36, 32, 0.48);
-  --shadow-card: 0 4px 14px rgba(43, 36, 32, 0.08);
-  --shadow-float: 0 8px 24px rgba(43, 36, 32, 0.16);
+  --shadow-card: 0 4px 10px rgba(43, 36, 32, 0.08);
+  --shadow-float: 0 8px 18px rgba(43, 36, 32, 0.16);
 
   /* 圆角 */
   --radius-sm: 8px;
@@ -79,6 +81,6 @@
   /* 安全区（Android 原生壳会动态覆写 --unlearn-safe-*） */
   --unlearn-safe-top: env(safe-area-inset-top, 0px);
   --unlearn-safe-bottom: env(safe-area-inset-bottom, 0px);
-  --tabbar-height: 64px;
-  --content-max-width: 680px;
+  --tabbar-height: 62px;
+  --content-max-width: 640px;
 }

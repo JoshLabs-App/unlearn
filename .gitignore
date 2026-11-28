@@ -16,3 +16,15 @@ supabase/.temp/
 # 不进版本库——360MB 的 .m4a 每次 clone 都白拉。生成脚本产出后直接传 R2。
 a-decade-apart/content/audio/
 a-decade-apart/content/word-audio/
+
+# v2.0 静态内核 / Worker / 原生轻壳构建产物
+web/dist/
+web/public/data/
+web/public/assets/
+worker/.wrangler/
+shells/android/.gradle/
+shells/android/.kotlin/
+shells/android/build/
+shells/android/app/build/
+shells/android/app/src/main/assets/web/
+shells/ios/UnlearnShell/Web/

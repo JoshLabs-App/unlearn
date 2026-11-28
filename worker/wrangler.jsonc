@@ -1,0 +1,29 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "unlearn-english-web",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-09-01",
+  "assets": {
+    "directory": "../web/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/pack-manifest.json", "/web-version.json"]
+  },
+  "routes": [
+    {
+      "pattern": "unlearn.joshlabs.app",
+      "custom_domain": true
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "unlearn-sync",
+      "database_id": "2b70d1dd-c1f9-4064-86d5-a0deb7db551e"
+    }
+  ],
+  "vars": {
+    "APP_ORIGIN": "https://unlearn.joshlabs.app",
+    "MAIL_FROM": "别学英语 <login@joshlabs.app>"
+  }
+}

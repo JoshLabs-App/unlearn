@@ -34,3 +34,8 @@
 
 - **决定了什么**：账号、会话、云存档全部只走自建 Worker + D1（`unlearn-sync`）+ 项目自己的令牌；旧 Supabase 用户按邮箱迁进 D1（`worker/scripts/migrate-from-supabase.mjs`），Supabase 原表撤写权限只读留档、不删。
 - **为什么**：JOSHUA「榴莲英语、别学英语，改用同一样的方式登，也不用 Supabase，让我们全系列工具保持一致的技术接口与能力」。
+
+### 2.0.0 轻壳版提交 App Store（2026-12-01）
+
+- **决定了什么**：iOS 轻壳 2.0.0（build 7）由本机 xcodebuild + 手动签名（`app/scripts/ios/ensure-signing.mjs` 出 App Store 描述文件）打包，altool 上传，ASC API 建 2.0.0 版本、填更新说明、补年龄分级新字段 `socialMedia=false`、挂构建并送审，状态 `WAITING_FOR_REVIEW`，过审后自动发布。新建 `shells/ios/project.yml`（xcodegen）+ 图标 + Apple 登录 entitlements；1.0 支持 iPad，更新必须继续支持（Apple 90101），所以是 iPhone + iPad，iPad 截图沿用 1.0。
+- **为什么**：JOSHUA「把两个新版提交 App Store 和 Google Play」。安卓不在 Google Play 上（两个 App 都从没上过 Play，本机也没有 Play 上架凭据），见 OPEN-ITEMS。

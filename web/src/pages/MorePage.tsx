@@ -166,6 +166,19 @@ export function MorePage() {
             <RefreshCw size={14} /> v2.0.0
           </button>
         </div>
+        {!isNativeShell() ? (
+          <div className="row-item">
+            <div style={{ fontSize: 15, fontWeight: 600 }}>下载 App</div>
+            <div className="inline-row">
+              <a className="btn-secondary" href="https://apps.apple.com/app/id6808794026" target="_blank" rel="noreferrer">
+                iPhone
+              </a>
+              <a className="btn-secondary" href="https://unlearn-media.joshlabs.app/releases/android/unlearn-latest.apk" download>
+                Android
+              </a>
+            </div>
+          </div>
+        ) : null}
       </div>
 
       <h2 className="section-heading">

@@ -19,11 +19,13 @@
 - **剩下**：旧 Expo 版 `apps/mobile`还装在用户手机上的旧原生版仍连 Supabase：登录照常、读旧存档照常，但新进度写不进去（只留在本机）。用户登录 v2 后，云端存档从 D1 拉回。
 - **要 JOSHUA 本人做**：把 v2 轻壳提交 App Store / Google Play，替换旧原生版（提审要你本人操作）。上架后旧代码目录（旧 Expo 版 `apps/mobile`）整目录归档，不再维护。
 
-### 只有 Apple 匿名中转邮箱的老用户（2026-12-01，待 JOSHUA 定）
+## 已关闭
+### 只有 Apple 匿名中转邮箱的老用户 ✓ 2026-12-01
 
 - **现状**：去掉 Apple 登录后，这些用户只能用邮箱登录，但账号上只有 Apple 中转地址：`4k224bgnb9@…`、`nk7bgsr2tz@…`、`jbc8gndjtv@…`（3 人，均 @privaterelay.appleid.com）。理论上中转地址能收信（Apple 会转发到他真实邮箱），但前提是发信域名 `joshlabs.app` 已在 Apple 开发者后台「Sign in with Apple for Email Communication」登记，否则邮件会被 Apple 拦下。
 - **影响**：如果收不到登录邮件，他们就进不了原账号（数据还在 D1）。
 - **要 JOSHUA 决定**：推荐 ① 你在 Apple 开发者后台把 `login@joshlabs.app` / `joshlabs.app` 登记为中转发信源（要你本人登录操作），登记后他们照常用中转邮箱登录；② 有人来问时再手动把账号邮箱改成他的真实邮箱。没你点头不动这些账号。
 
-## 已关闭
+- **已关闭（2026-12-01）**：JOSHUA 选「登记中转发信源」。已在 Apple 开发者后台「Sign in with Apple for Email Communication」登记域名 `joshlabs.app` 和地址 `login@joshlabs.app`，SPF 两项均显示通过；这些用户用中转邮箱就能收到登录邮件，账号不动。
+
 

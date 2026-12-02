@@ -205,6 +205,15 @@ export default function MoreScreen() {
         <Text style={styles.guideArrow}>›</Text>
       </Pressable>
 
+      <Pressable style={styles.aboutCard} onPress={() => router.push("/about")}>
+        <Text style={styles.guideIcon}>💡</Text>
+        <View style={styles.flex1}>
+          <Text style={styles.guideTitle}>为什么做「别学英语」</Text>
+          <Text style={styles.guideSubtitle}>我们的理念，和这个 App 想解决的问题</Text>
+        </View>
+        <Text style={styles.guideArrow}>›</Text>
+      </Pressable>
+
       {/* 破坏性操作单独垫底，并且给一圈描边——之前是一行孤零零的红字，既没有
           边界感也容易在滑动时误触。它清的是本机进度，跟账号卡片里那个"删除账号"
           （连云端一起删）不是一回事，所以两者分开放、措辞也写清楚。 */}
@@ -250,6 +259,17 @@ const styles = StyleSheet.create({
   guideTitle: { fontSize: 15, fontWeight: "700", color: theme.colors.text },
   guideSubtitle: { fontSize: 12, color: theme.colors.textMuted, marginTop: 2 },
   guideArrow: { fontSize: 22, color: theme.colors.accent, fontWeight: "700" },
+  aboutCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.spacing.sm,
+    marginTop: theme.spacing.sm,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.md,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    padding: theme.spacing.md,
+  },
   sectionCount: { fontSize: 14, color: theme.colors.textMuted, fontWeight: "600" },
   hint: { color: theme.colors.textMuted, fontSize: 15 },
   accountEmail: { color: theme.colors.text, fontSize: 16, fontWeight: "700" },

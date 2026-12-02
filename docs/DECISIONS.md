@@ -11,6 +11,11 @@
 - **为什么**：消除三端重复维护 UI 与重型框架构建成本；日常 99% 改动只需部署一次静态内核即可五端无感同步生效；统一到纯 Cloudflare $0 体系。
 - **契约与门禁**：`docs/THIN-SHELL-CONTRACT.md` 锁死双向桥接；`cd web && npm run check` 强制校验 TypeScript、设计令牌硬卡与跨端零 Supabase 残留。
 
+### 邮箱登录改成「邮件确认链接 + 确认页三选一配对数字」（2026-12-01）
+
+- **决定了什么**：按 JoshLabs 标准（`~/Desktop/APP/skills/joshlabs-dev/references/email-link-login.md`，样板 Cabinet-X D-266）改 v2 Web 内核 + Worker 的邮箱登录：`/api/auth/request-code` 照旧发 6 位码，同时建等待记录、回 `pendingId` + 两位配对数 `pick`；邮件里加「确认登录」按钮 → `/api/auth/confirm#t=…` 确认页三选一，点对后原窗口（`verify-code` 带 `pendingId` 每 2 秒轮询）自动登进，点错整条作废；6 位码兜底保留。实现 `worker/src/email-link-login.ts`，测试 `worker/src/email-link-login.test.ts`（`node --test`）。旧 Expo 版 `apps/mobile` 与 joshlabs.app 上的旧网页版《十年之约》（Supabase）不改，见 OPEN-ITEMS。
+- **为什么**：JOSHUA 2026-12-01 定全系统一；数字只在确认页不在邮件里（防邮件扫描预开），三选一点错作废（防钓鱼）；新字段全可选，原生轻壳 / 旧客户端用验证码照常能登。
+
 ## 已作废
 
 ### 三个英语 App 各自的定位写成了跨项目文档，不合并成一个 App（2026-09-18）

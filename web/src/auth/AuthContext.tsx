@@ -4,6 +4,8 @@ import {
   deleteAccount,
   fetchMe,
   logoutAccount,
+  pollEmailLink,
+  type EmailLinkStart,
   requestEmailCode,
   setStoredToken,
   signInWithAppleToken,
@@ -14,7 +16,8 @@ import {
 interface AuthContextValue {
   user: AuthUser | null;
   loading: boolean;
-  sendCode: (email: string) => Promise<void>;
+  sendCode: (email: string) => Promise<EmailLinkStart>;
+  pollLink: (pendingId: string) => Promise<'ok' | 'pending' | 'expired'>;
   verifyCode: (email: string, code: string) => Promise<void>;
   signInApple: () => Promise<void>;
   logout: () => Promise<void>;
@@ -40,8 +43,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const sendCode = useCallback(async (email: string) => {
-    await requestEmailCode(email);
+  const sendCode = useCallback(async (email: string) => requestEmailCode(email), []);
+
+  const pollLink = useCallback(async (pendingId: string) => {
+    const shell = getShellKind();
+    const label = shell === 'ios' ? 'iOS' : shell === 'android' ? 'Android' : 'Web';
+    const res = await pollEmailLink(pendingId, label);
+    if (typeof res === 'string') return res;
+    setStoredToken(res.token);
+    setUser(res.user);
+    return 'ok' as const;
   }, []);
 
   const verifyCode = useCallback(async (email: string, code: string) => {
@@ -70,7 +81,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, loading, sendCode, verifyCode, signInApple, logout, removeAccount }}>
+    <AuthContext.Provider value={{ user, loading, sendCode, pollLink, verifyCode, signInApple, logout, removeAccount }}>
       {children}
     </AuthContext.Provider>
   );

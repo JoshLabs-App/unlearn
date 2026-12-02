@@ -74,11 +74,35 @@ async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   throw lastErr instanceof Error ? lastErr : new Error('network_error');
 }
 
-export async function requestEmailCode(email: string): Promise<void> {
-  await apiFetch('/api/auth/request-code', {
+export interface EmailLinkStart {
+  pendingId?: string;
+  pick?: number;
+}
+
+export async function requestEmailCode(email: string): Promise<EmailLinkStart> {
+  return apiFetch<EmailLinkStart>('/api/auth/request-code', {
     method: 'POST',
     body: JSON.stringify({ email }),
   });
+}
+
+/** 邮件「确认登录」后原窗口换会话：409 还没确认，401 已失效（JoshLabs 标准登录） */
+export async function pollEmailLink(
+  pendingId: string,
+  deviceLabel: string,
+): Promise<{ token: string; user: AuthUser } | 'pending' | 'expired'> {
+  try {
+    const res = await fetch(`${getApiBase()}/api/auth/verify-code`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pendingId, deviceLabel }),
+    });
+    if (res.status === 409) return 'pending';
+    if (!res.ok) return res.status === 401 ? 'expired' : 'pending';
+    return (await res.json()) as { token: string; user: AuthUser };
+  } catch {
+    return 'pending';
+  }
 }
 
 export async function verifyEmailCode(email: string, code: string, deviceLabel: string): Promise<{ token: string; user: AuthUser }> {

@@ -5,6 +5,8 @@
  * - /api/* 提供邮箱验证码 / Apple 登录、跨设备存档同步、公开排行榜与自助删号（纯 Cloudflare）
  */
 
+import { confirmLink, createEmailLink, describeDevice, linkInfo, loginEmail, pollLink, renderConfirmPage } from './email-link-login.ts';
+
 export interface Env {
   ASSETS: Fetcher;
   DB?: D1Database;
@@ -101,9 +103,9 @@ async function requireSession(request: Request, db: D1Database) {
   return row;
 }
 
-async function sendEmailCode(email: string, code: string, env: Env): Promise<void> {
+async function sendEmailCode(email: string, code: string, env: Env, confirmUrl: string): Promise<void> {
   if (!env.RESEND_API_KEY) {
-    console.warn(`[unlearn-api] RESEND_API_KEY missing; code for ${email}: ${code}`);
+    console.warn(`[unlearn-api] RESEND_API_KEY missing; code for ${email}: ${code} confirm: ${confirmUrl}`);
     return;
   }
   const from = env.MAIL_FROM || '别学英语 <login@joshlabs.app>';
@@ -113,11 +115,20 @@ async function sendEmailCode(email: string, code: string, env: Env): Promise<voi
     body: JSON.stringify({
       from,
       to: email,
-      subject: '【别学英语】你的登录验证码',
-      text: `你的登录验证码是：${code}\n\n验证码 10 分钟内有效，请勿告诉他人。`,
+      ...loginEmail('别学英语', code, confirmUrl),
     }),
   });
   if (!res.ok) throw new Error(`resend_failed_${res.status}`);
+}
+
+async function signInEmailUser(db: D1Database, email: string, deviceLabel: string, now: number) {
+  let user = await db.prepare('SELECT id, email, provider FROM users WHERE email = ?').bind(email).first<{ id: string; email: string; provider: string }>();
+  if (!user) {
+    user = { id: randomHex(16), email, provider: 'email' };
+    await db.prepare('INSERT INTO users (id, email, provider, created_at) VALUES (?, ?, ?, ?)').bind(user.id, email, 'email', now).run();
+  }
+  const token = await createSession(db, user.id, deviceLabel);
+  return { token, user };
 }
 
 async function handleApi(request: Request, env: Env, url: URL): Promise<Response> {
@@ -180,20 +191,43 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
       )
       .bind(email, await sha256Hex(`${email}:${code}`), now + CODE_TTL_MS, now)
       .run();
-    await sendEmailCode(email, code, env);
-    return json({ ok: true }, 200, origin);
+    // 邮件「确认登录」：建等待记录，原页面拿 pendingId 轮询、屏幕显示 pick
+    const link = await createEmailLink(db, email, describeDevice(request), now);
+    const base = (env.APP_ORIGIN || url.origin).replace(/\/$/, '');
+    await sendEmailCode(email, code, env, `${base}/api/auth/confirm#t=${link.linkToken}`);
+    return json({ ok: true, expiresInSec: 600, pendingId: link.pendingId, pick: link.pick }, 200, origin);
+  }
+
+  // 确认页、取三个数、点一个（不回 pick）
+  if (request.method === 'GET' && url.pathname === '/api/auth/confirm') return renderConfirmPage('别学英语', 'Unlearn English');
+  if (request.method === 'POST' && url.pathname === '/api/auth/link-info') {
+    const body = (await request.json().catch(() => null)) as { token?: string } | null;
+    return json(await linkInfo(db, String(body?.token ?? '')), 200, origin);
+  }
+  if (request.method === 'POST' && url.pathname === '/api/auth/link-confirm') {
+    const body = (await request.json().catch(() => null)) as { token?: string; pick?: number } | null;
+    return json({ result: await confirmLink(db, String(body?.token ?? ''), Number(body?.pick)) }, 200, origin);
   }
 
   if (request.method === 'POST' && url.pathname === '/api/auth/verify-code') {
-    const body = (await request.json().catch(() => null)) as { email?: string; code?: string; deviceLabel?: string } | null;
-    const email = body?.email?.trim().toLowerCase();
+    const body = (await request.json().catch(() => null)) as { email?: string; code?: string; deviceLabel?: string; pendingId?: string } | null;
+    let email = body?.email?.trim().toLowerCase();
     const code = body?.code?.trim() || '';
+    const now = Date.now();
+    // 原页面轮询：邮件里点对数字后换会话（只发一次）
+    if (!code && typeof body?.pendingId === 'string' && body.pendingId) {
+      const polled = await pollLink(db, body.pendingId, now);
+      if (polled === 'pending') return json({ error: 'link_pending' }, 409, origin);
+      if (polled === 'expired') return json({ error: 'link_login_expired' }, 401, origin);
+      email = polled.email;
+      await db.prepare('DELETE FROM login_codes WHERE email = ?').bind(email).run();
+      return json(await signInEmailUser(db, email, body?.deviceLabel || 'Web', now), 200, origin);
+    }
     if (!isEmail(email) || !/^\d{6}$/.test(code)) return json({ error: 'invalid_input' }, 400, origin);
     const row = await db
       .prepare('SELECT code_hash AS codeHash, expires_at AS expiresAt, attempts FROM login_codes WHERE email = ?')
       .bind(email)
       .first<{ codeHash: string; expiresAt: number; attempts: number }>();
-    const now = Date.now();
     if (!row || row.expiresAt <= now) return json({ error: 'code_expired' }, 401, origin);
     if (row.attempts >= CODE_MAX_ATTEMPTS) return json({ error: 'too_many_attempts' }, 429, origin);
     if (row.codeHash !== (await sha256Hex(`${email}:${code}`))) {
@@ -201,20 +235,7 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
       return json({ error: 'code_mismatch' }, 401, origin);
     }
     await db.prepare('DELETE FROM login_codes WHERE email = ?').bind(email).run();
-
-    let user = await db
-      .prepare('SELECT id, email, provider FROM users WHERE email = ?')
-      .bind(email)
-      .first<{ id: string; email: string; provider: string }>();
-    if (!user) {
-      user = { id: randomHex(16), email, provider: 'email' };
-      await db
-        .prepare('INSERT INTO users (id, email, provider, created_at) VALUES (?, ?, ?, ?)')
-        .bind(user.id, email, 'email', now)
-        .run();
-    }
-    const token = await createSession(db, user.id, body?.deviceLabel || 'Web');
-    return json({ token, user }, 200, origin);
+    return json(await signInEmailUser(db, email, body?.deviceLabel || 'Web', now), 200, origin);
   }
 
   if (request.method === 'POST' && url.pathname === '/api/auth/apple') {

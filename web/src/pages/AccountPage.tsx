@@ -1,18 +1,44 @@
 import { ArrowLeft, LogOut, Mail, ShieldAlert } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { getShellKind } from '../bridge/native';
 
 export function AccountPage() {
   const navigate = useNavigate();
-  const { user, sendCode, verifyCode, signInApple, logout, removeAccount } = useAuth();
+  const { user, sendCode, pollLink, verifyCode, signInApple, logout, removeAccount } = useAuth();
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [step, setStep] = useState<'email' | 'code'>('email');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [link, setLink] = useState<{ pendingId: string; pick: number } | null>(null);
+  const [linkExpired, setLinkExpired] = useState(false);
+
+  // 邮件里点「确认登录」并点对数字后，这里每 2 秒问一次，确认了自动登进
+  useEffect(() => {
+    if (!link || step !== 'code') return;
+    let stopped = false;
+    const timer = setInterval(() => {
+      void pollLink(link.pendingId).then((r) => {
+        if (stopped) return;
+        if (r === 'ok') {
+          stopped = true;
+          clearInterval(timer);
+          navigate('/more');
+        } else if (r === 'expired') {
+          stopped = true;
+          clearInterval(timer);
+          setLinkExpired(true);
+        }
+      });
+    }, 2000);
+    return () => {
+      stopped = true;
+      clearInterval(timer);
+    };
+  }, [link, step, pollLink, navigate]);
 
   const shell = getShellKind();
 
@@ -20,7 +46,9 @@ export function AccountPage() {
     setError(null);
     setBusy(true);
     try {
-      await sendCode(email.trim());
+      const started = await sendCode(email.trim());
+      setLink(started.pendingId && started.pick ? { pendingId: started.pendingId, pick: started.pick } : null);
+      setLinkExpired(false);
       setStep('code');
     } catch (e) {
       setError(e instanceof Error ? e.message : '发送失败，请检查邮箱格式');
@@ -113,9 +141,9 @@ export function AccountPage() {
       ) : (
         <div className="card stack-md">
           <div>
-            <h2 style={{ margin: 0, fontSize: 18 }}>邮箱验证码登录</h2>
+            <h2 style={{ margin: 0, fontSize: 18 }}>邮箱登录</h2>
             <p className="muted" style={{ margin: '4px 0 0' }}>
-              免密码，输入邮箱收取 6 位验证码即可自动创建或登录账号。
+              不用设密码，在邮件里点确认就能登录。
             </p>
           </div>
 
@@ -129,12 +157,24 @@ export function AccountPage() {
                 onChange={(e) => setEmail(e.target.value)}
               />
               <button type="button" className="btn-primary" disabled={busy || !email.includes('@')} onClick={() => void onSendCode()}>
-                <Mail size={16} /> {busy ? '发送中…' : '获取 6 位验证码'}
+                <Mail size={16} /> {busy ? '发送中…' : '发送登录邮件'}
               </button>
             </div>
           ) : (
             <div className="stack-sm">
-              <div className="muted">验证码已发送至 {email}（10 分钟内有效）</div>
+              <div className="muted">登录邮件已发到 {email}</div>
+              {link && !linkExpired ? (
+                <div style={{ textAlign: 'center', padding: '8px 0' }}>
+                  <div style={{ fontSize: 56, fontWeight: 800, lineHeight: 1.1 }} data-testid="email-link-pick">
+                    {link.pick}
+                  </div>
+                  <div className="muted" style={{ marginTop: 6 }}>
+                    在邮件里点「确认登录」，再点这个数字
+                  </div>
+                </div>
+              ) : null}
+              {linkExpired ? <div className="muted">确认链接已失效，请输入验证码或重发</div> : null}
+              <div className="muted">或者输入邮件里的 6 位验证码：</div>
               <input
                 className="input"
                 inputMode="numeric"

@@ -26,5 +26,4 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.unlearn.decadeapart
         TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_STYLE: Automatic
-        CODE_SIGN_ENTITLEMENTS: UnlearnShell/UnlearnShell.entitlements
         INFOPLIST_FILE: UnlearnShell/Info.plist

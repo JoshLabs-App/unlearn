@@ -2,11 +2,10 @@ import { ArrowLeft, LogOut, Mail, ShieldAlert } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
-import { getShellKind } from '../bridge/native';
 
 export function AccountPage() {
   const navigate = useNavigate();
-  const { user, sendCode, pollLink, verifyCode, signInApple, logout, removeAccount } = useAuth();
+  const { user, sendCode, pollLink, verifyCode, logout, removeAccount } = useAuth();
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [step, setStep] = useState<'email' | 'code'>('email');
@@ -40,7 +39,6 @@ export function AccountPage() {
     };
   }, [link, step, pollLink, navigate]);
 
-  const shell = getShellKind();
 
   const onSendCode = async () => {
     setError(null);
@@ -65,19 +63,6 @@ export function AccountPage() {
       navigate('/more');
     } catch (e) {
       setError(e instanceof Error ? e.message : '验证码不正确或已过期');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const onApple = async () => {
-    setError(null);
-    setBusy(true);
-    try {
-      await signInApple();
-      navigate('/more');
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Apple 登录取消或失败');
     } finally {
       setBusy(false);
     }
@@ -191,12 +176,6 @@ export function AccountPage() {
               </button>
             </div>
           )}
-
-          {shell === 'ios' ? (
-            <button type="button" className="btn-secondary" disabled={busy} onClick={() => void onApple()}>
-              使用 Apple 账号登录
-            </button>
-          ) : null}
 
           {error ? <div className="pill pill--wrong">{error}</div> : null}
         </div>

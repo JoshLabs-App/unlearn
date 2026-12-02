@@ -133,13 +133,6 @@ struct UnlearnWebShell: UIViewRepresentable {
             let params = body["params"] as? [String: Any] ?? [:]
 
             switch method {
-            case "auth.signInWithApple":
-                UnlearnAuth.shared.signInWithApple { result in
-                    switch result {
-                    case .success(let payload): self.sendCallback(id: id, ok: true, payload: payload)
-                    case .failure(let err): self.sendCallback(id: id, ok: false, payload: err.localizedDescription)
-                    }
-                }
             case "system.openExternal":
                 if let urlStr = params["url"] as? String, let url = URL(string: urlStr) {
                     DispatchQueue.main.async { UIApplication.shared.open(url) }

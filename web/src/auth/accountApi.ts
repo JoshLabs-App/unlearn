@@ -112,13 +112,6 @@ export async function verifyEmailCode(email: string, code: string, deviceLabel: 
   });
 }
 
-export async function signInWithAppleToken(idToken: string, email?: string): Promise<{ token: string; user: AuthUser }> {
-  return apiFetch('/api/auth/apple', {
-    method: 'POST',
-    body: JSON.stringify({ idToken, email, deviceLabel: 'iOS' }),
-  });
-}
-
 export async function fetchMe(): Promise<AuthUser | null> {
   if (!getStoredToken()) return null;
   try {

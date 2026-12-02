@@ -10,7 +10,6 @@ export interface NativeEventMap {
 }
 
 export const NATIVE_METHODS = [
-  'auth.signInWithApple',
   'system.openExternal',
   'system.haptic',
   'system.checkUpdate',

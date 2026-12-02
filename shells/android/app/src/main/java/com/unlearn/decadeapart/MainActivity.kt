@@ -71,7 +71,6 @@ class MainActivity : ComponentActivity() {
 
     private fun handleMethod(id: String, method: String, params: JSONObject) {
         when (method) {
-            "auth.signInWithApple" -> sendCallback(id, false, "apple_sign_in_ios_only")
             "system.openExternal" -> {
                 val uri = Uri.parse(params.optString("url"))
                 if (uri.scheme == "https" || uri.scheme == "http" || uri.scheme == "mailto") {

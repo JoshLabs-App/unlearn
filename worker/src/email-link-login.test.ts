@@ -106,3 +106,17 @@ test('乱码不报错', async () => {
   assert.equal((await call(env, '/api/auth/verify-code', { pendingId: 'x'.repeat(43) })).status, 401);
   assert.equal((await call(env, '/api/auth/verify-code', { pendingId: 'junk' })).status, 401);
 });
+
+test('只留邮箱：Apple / Google 老用户用同一邮箱登录仍是原账号；第三方接口已下线', async () => {
+  const env = { DB: makeD1() };
+  await env.DB.prepare("INSERT INTO users (id, email, provider, apple_sub, created_at) VALUES ('olduser', 'old@example.com', 'apple', 'sub1', 1)").run();
+  const l = await createEmailLink(env.DB, 'old@example.com', '');
+  await call(env, '/api/auth/link-confirm', { token: l.linkToken, pick: l.pick });
+  const s: any = await (await call(env, '/api/auth/verify-code', { pendingId: l.pendingId })).json();
+  assert.equal(s.user.id, 'olduser');
+  for (const p of ['/api/auth/apple', '/api/auth/google']) {
+    const r = await call(env, p, { idToken: 'x.y.z' });
+    assert.ok([401, 404].includes(r.status), `${p} → ${r.status}`);
+    assert.ok(!(await r.text()).includes('"token"'));
+  }
+});

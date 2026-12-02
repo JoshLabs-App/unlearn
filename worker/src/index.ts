@@ -2,7 +2,7 @@
  * 别学英语（Unlearn English）· Cloudflare Worker（Static Assets + D1 账号、存档与排行榜 API）
  * - 静态托管 web/dist 到 https://unlearn.joshlabs.app
  * - /pack-manifest.json 与 /web-version.json 强制 Cache-Control: no-store
- * - /api/* 提供邮箱验证码 / Apple 登录、跨设备存档同步、公开排行榜与自助删号（纯 Cloudflare）
+ * - /api/* 提供邮箱登录（确认链接 + 验证码，全系列只留邮箱）、跨设备存档同步、公开排行榜与自助删号（纯 Cloudflare）
  */
 
 import { confirmLink, createEmailLink, describeDevice, linkInfo, loginEmail, pollLink, renderConfirmPage } from './email-link-login.ts';
@@ -60,19 +60,6 @@ function randomHex(bytes: number): string {
 
 function isEmail(v: unknown): v is string {
   return typeof v === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) && v.length <= 254;
-}
-
-function decodeJwtPayload(token: string): Record<string, unknown> | null {
-  try {
-    const parts = token.split('.');
-    if (parts.length !== 3) return null;
-    const b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
-    const pad = b64 + '='.repeat((4 - (b64.length % 4)) % 4);
-    const decoded = atob(pad);
-    return JSON.parse(decoded) as Record<string, unknown>;
-  } catch {
-    return null;
-  }
 }
 
 async function createSession(db: D1Database, userId: string, deviceLabel: string): Promise<string> {
@@ -236,31 +223,6 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
     }
     await db.prepare('DELETE FROM login_codes WHERE email = ?').bind(email).run();
     return json(await signInEmailUser(db, email, body?.deviceLabel || 'Web', now), 200, origin);
-  }
-
-  if (request.method === 'POST' && url.pathname === '/api/auth/apple') {
-    const body = (await request.json().catch(() => null)) as { idToken?: string; email?: string; deviceLabel?: string } | null;
-    const claims = body?.idToken ? decodeJwtPayload(body.idToken) : null;
-    const sub = typeof claims?.sub === 'string' ? claims.sub : '';
-    const iss = typeof claims?.iss === 'string' ? claims.iss : '';
-    if (!sub || iss !== 'https://appleid.apple.com') return json({ error: 'invalid_apple_token' }, 401, origin);
-    const email = (
-      typeof claims?.email === 'string' ? claims.email : body?.email || `${sub.slice(0, 12)}@privaterelay.appleid.com`
-    ).toLowerCase();
-    const now = Date.now();
-    let user = await db
-      .prepare('SELECT id, email, provider FROM users WHERE apple_sub = ? OR email = ?')
-      .bind(sub, email)
-      .first<{ id: string; email: string; provider: string }>();
-    if (!user) {
-      user = { id: randomHex(16), email, provider: 'apple' };
-      await db
-        .prepare('INSERT INTO users (id, email, provider, apple_sub, created_at) VALUES (?, ?, ?, ?, ?)')
-        .bind(user.id, email, 'apple', sub, now)
-        .run();
-    }
-    const token = await createSession(db, user.id, body?.deviceLabel || 'iOS');
-    return json({ token, user }, 200, origin);
   }
 
   const session = await requireSession(request, db);

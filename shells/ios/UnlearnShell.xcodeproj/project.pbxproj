@@ -8,7 +8,6 @@
 
 /* Begin PBXBuildFile section */
 		0AA6F9DC9BD41E49982777D1 /* WebShell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6AD47925C0FE46A60ABD33 /* WebShell.swift */; };
-		0CF99EC52427B912B8F0AF19 /* UnlearnAuth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0412EA97A848067F58B34844 /* UnlearnAuth.swift */; };
 		333FEEEC9767452F451F1879 /* UnlearnApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3973F9D10B271AD6D68C99E4 /* UnlearnApp.swift */; };
 		88572A83CC81885AD844440B /* Web in Resources */ = {isa = PBXBuildFile; fileRef = 50003E1872381C326A304D76 /* Web */; };
 		AF7132222DB6AC2C3EA4AA54 /* PackStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49B534AED2FA74C79B613616 /* PackStore.swift */; };
@@ -16,13 +15,11 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		0412EA97A848067F58B34844 /* UnlearnAuth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnlearnAuth.swift; sourceTree = "<group>"; };
 		19C830D0024B14B34261CBE2 /* UnlearnShell.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = UnlearnShell.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3973F9D10B271AD6D68C99E4 /* UnlearnApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnlearnApp.swift; sourceTree = "<group>"; };
 		49B534AED2FA74C79B613616 /* PackStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackStore.swift; sourceTree = "<group>"; };
 		50003E1872381C326A304D76 /* Web */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Web; path = UnlearnShell/Web; sourceTree = SOURCE_ROOT; };
 		537795445401A15AEABF3E57 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
-		786634A3D61EBF2F1F6E4719 /* UnlearnShell.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = UnlearnShell.entitlements; sourceTree = "<group>"; };
 		9B6AD47925C0FE46A60ABD33 /* WebShell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebShell.swift; sourceTree = "<group>"; };
 		A88872FA0401276A9E3EBA97 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -43,8 +40,6 @@
 				537795445401A15AEABF3E57 /* Info.plist */,
 				49B534AED2FA74C79B613616 /* PackStore.swift */,
 				3973F9D10B271AD6D68C99E4 /* UnlearnApp.swift */,
-				0412EA97A848067F58B34844 /* UnlearnAuth.swift */,
-				786634A3D61EBF2F1F6E4719 /* UnlearnShell.entitlements */,
 				50003E1872381C326A304D76 /* Web */,
 				9B6AD47925C0FE46A60ABD33 /* WebShell.swift */,
 			);
@@ -133,7 +128,6 @@
 			files = (
 				AF7132222DB6AC2C3EA4AA54 /* PackStore.swift in Sources */,
 				333FEEEC9767452F451F1879 /* UnlearnApp.swift in Sources */,
-				0CF99EC52427B912B8F0AF19 /* UnlearnAuth.swift in Sources */,
 				0AA6F9DC9BD41E49982777D1 /* WebShell.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -205,7 +199,6 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_ENTITLEMENTS = UnlearnShell/UnlearnShell.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				INFOPLIST_FILE = UnlearnShell/Info.plist;
@@ -223,7 +216,6 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_ENTITLEMENTS = UnlearnShell/UnlearnShell.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				INFOPLIST_FILE = UnlearnShell/Info.plist;

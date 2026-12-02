@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
-import { getShellKind, invokeNative } from '../bridge/native';
+import { getShellKind } from '../bridge/native';
 import {
   deleteAccount,
   fetchMe,
@@ -8,7 +8,6 @@ import {
   type EmailLinkStart,
   requestEmailCode,
   setStoredToken,
-  signInWithAppleToken,
   verifyEmailCode,
   type AuthUser,
 } from './accountApi';
@@ -19,7 +18,6 @@ interface AuthContextValue {
   sendCode: (email: string) => Promise<EmailLinkStart>;
   pollLink: (pendingId: string) => Promise<'ok' | 'pending' | 'expired'>;
   verifyCode: (email: string, code: string) => Promise<void>;
-  signInApple: () => Promise<void>;
   logout: () => Promise<void>;
   removeAccount: () => Promise<void>;
 }
@@ -63,13 +61,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(res.user);
   }, []);
 
-  const signInApple = useCallback(async () => {
-    const raw = await invokeNative<{ idToken: string; email?: string }>('auth.signInWithApple');
-    const res = await signInWithAppleToken(raw.idToken, raw.email);
-    setStoredToken(res.token);
-    setUser(res.user);
-  }, []);
-
   const logout = useCallback(async () => {
     await logoutAccount();
     setUser(null);
@@ -81,7 +72,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, loading, sendCode, pollLink, verifyCode, signInApple, logout, removeAccount }}>
+    <AuthContext.Provider value={{ user, loading, sendCode, pollLink, verifyCode, logout, removeAccount }}>
       {children}
     </AuthContext.Provider>
   );

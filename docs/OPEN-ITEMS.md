@@ -12,5 +12,12 @@
 - **2026-12-01 ② 已做**（JOSHUA「按你推荐的做，旧网页版跳转到新版」）：joshlabs.app `/unlearn-english/*` 和 Pages 项目 `unlearn-eng.pages.dev/*` 全部 301 到 unlearn.joshlabs.app，门户首页磁贴也改指新版；旧网页版 Supabase 云存档未迁（新版从零开始）。
 - **剩 ①**：`apps/mobile` 不改，随旧 App 淘汰。
 
+### 全面停用 Supabase：迁移范围与进度（2026-12-01，JOSHUA「全系列工具保持一致的技术接口与能力」）
+
+- **范围（盘点结果）**：共享 Supabase 项目 `tgobadhdylarhssudplc` 里属于本 App 的只有 `english_game_saves`（7 人）、`english_game_leaderboard`（4 行）；Storage 里没有本 App 的桶（`request-photos` 属别的项目）。v2 Web 内核 + Worker 早已是 D1 + 自有令牌（`unlearn-sync`），登录走邮箱确认链接标准。
+- **已做（2026-12-01）**：① `worker/scripts/migrate-from-supabase.mjs` 把有本 App 数据的旧用户按邮箱迁进 D1（含 Apple/Google 的 sub，D1 已有的不覆盖，可重跑）——先本地 D1 演练两遍结果一致，再迁线上；② Supabase 上这几张表撤掉 anon/authenticated 的 insert/update，表注释标 ARCHIVE，原数据一条没删（恢复：`grant insert, update on <表> to authenticated`）。
+- **剩下**：旧 Expo 版 `apps/mobile`还装在用户手机上的旧原生版仍连 Supabase：登录照常、读旧存档照常，但新进度写不进去（只留在本机）。用户登录 v2 后，云端存档从 D1 拉回。
+- **要 JOSHUA 本人做**：把 v2 轻壳提交 App Store / Google Play，替换旧原生版（提审要你本人操作）。上架后旧代码目录（旧 Expo 版 `apps/mobile`）整目录归档，不再维护。
+
 ## 已关闭
 

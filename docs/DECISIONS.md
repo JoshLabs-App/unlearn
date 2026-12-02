@@ -18,7 +18,7 @@
 
 ### 旧网页版《十年之约》停用，整体 301 到新版（2026-12-01）
 
-- **决定了什么**：joshlabs.app `/unlearn-english/*`（00JoshLabs 2dc266a `_redirects`）和 Pages 项目 `unlearn-eng` 整站 301 到 `https://unlearn.joshlabs.app/`；门户首页磁贴改指新版。旧版 Supabase 存档不迁。
+- **决定了什么**：joshlabs.app `/unlearn-english/*`（00JoshLabs 2dc266a `_redirects`）和 Pages 项目 `unlearn-eng` 整站 301 到 `https://unlearn.joshlabs.app/`；门户首页磁贴改指新版。旧版 Supabase 存档不迁（**已作废 2026-12-01**：存档已迁进 D1，见「全面停用 Supabase」）。
 - **为什么**：旧版是纯 Supabase magic link（点链接的设备登进、无验证码），不符合邮箱确认登录标准；在共用 Supabase 上另建一套不划算。JOSHUA「按你推荐的做」。
 
 
@@ -29,3 +29,8 @@
 - **最要守住的一条**：150 的价值在**故意不全**，给它加语法体系就是做成一个更差的榴莲；榴莲的价值在**全**，给它加速成承诺就是做成一个更慢的 150。
 - **同时决定**：公共基建层的抽取**暂不做**——三个产品目前的瓶颈是用户不是代码重复，重构不产生新用户；等某一个跑出留存数据再说。
 - **冲突时**：定位以 `英语产品线定位.md` 为准，实现细节以各项目文档为准。
+
+### 全面停用 Supabase，旧用户迁进 D1（2026-12-01）
+
+- **决定了什么**：账号、会话、云存档全部只走自建 Worker + D1（`unlearn-sync`）+ 项目自己的令牌；旧 Supabase 用户按邮箱迁进 D1（`worker/scripts/migrate-from-supabase.mjs`），Supabase 原表撤写权限只读留档、不删。
+- **为什么**：JOSHUA「榴莲英语、别学英语，改用同一样的方式登，也不用 Supabase，让我们全系列工具保持一致的技术接口与能力」。

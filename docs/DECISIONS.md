@@ -44,3 +44,8 @@
 
 - **决定了什么**：Web、Worker、iOS/Android 轻壳全部删掉第三方登录（按钮、原生 AuthenticationServices / 系统认证会话、Apple 登录 entitlement、`/api/auth/apple`）。老用户按邮箱登录落到原账号（D1 `users` 按 email 唯一，测试覆盖）；`apple_sub` 等旧字段保留不删。在审的 iOS 2.0.0 撤回，换成去掉 Apple 登录的 build 8 重新送审。
 - **为什么**：JOSHUA「只留邮箱登录，其它APP也是」「全部只留邮箱」。
+
+## 旧代码目录归档（2026-12-01）
+- **决定了什么**：JOSHUA「把旧代码目录归档」。旧代码完整打标签 `archive/legacy-2026-12-01`（已推 GitHub），主分支删掉旧目录；还在用的东西挪到新位置。删了 `apps/mobile`（Expo）、根目录旧网页（index.html、a-decade-apart/ 等）、`supabase/`、旧 Pages CI（`push: main` 触发，违反额度规则）；课程内容挪到根目录 `content/`，封面挪到 `content/covers/`。本机残留：旧安卓 keystore 收进 `00/projects/01别学英语/apps/mobile/credentials/`；a-decade-apart 的 TTS 音频（360M）挪到 `~/素材备份待移/01别学英语/a-decade-apart/`；Expo 构建产物和 .venv 挪到 `APP/TEMP/unlearn-TEMP/legacy-untracked/`。
+- **为什么**：v2 Web 内核 + 轻壳已上线、已送审，旧 Expo 和 Supabase 代码不再维护，留在主分支只会误导。要看旧代码：`git checkout archive/legacy-2026-12-01`。
+- **日期**：2026-12-01

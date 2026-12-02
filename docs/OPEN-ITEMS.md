@@ -17,7 +17,7 @@
 - **范围（盘点结果）**：共享 Supabase 项目 `tgobadhdylarhssudplc` 里属于本 App 的只有 `english_game_saves`（7 人）、`english_game_leaderboard`（4 行）；Storage 里没有本 App 的桶（`request-photos` 属别的项目）。v2 Web 内核 + Worker 早已是 D1 + 自有令牌（`unlearn-sync`），登录走邮箱确认链接标准。
 - **已做（2026-12-01）**：① `worker/scripts/migrate-from-supabase.mjs` 把有本 App 数据的旧用户按邮箱迁进 D1（含 Apple/Google 的 sub，D1 已有的不覆盖，可重跑）——先本地 D1 演练两遍结果一致，再迁线上；② Supabase 上这几张表撤掉 anon/authenticated 的 insert/update，表注释标 ARCHIVE，原数据一条没删（恢复：`grant insert, update on <表> to authenticated`）。
 - **剩下**：旧 Expo 版 `apps/mobile`还装在用户手机上的旧原生版仍连 Supabase：登录照常、读旧存档照常，但新进度写不进去（只留在本机）。用户登录 v2 后，云端存档从 D1 拉回。
-- **要 JOSHUA 本人做**：把 v2 轻壳提交 App Store / Google Play，替换旧原生版（提审要你本人操作）。上架后旧代码目录（旧 Expo 版 `apps/mobile`）整目录归档，不再维护。
+- **要 JOSHUA 本人做**：把 v2 轻壳提交 App Store / Google Play，替换旧原生版（提审要你本人操作）。旧代码目录已于 2026-12-01 归档（标签 `archive/legacy-2026-12-01`，见 DECISIONS）。
 
 ## 已关闭
 ### 只有 Apple 匿名中转邮箱的老用户 ✓ 2026-12-01

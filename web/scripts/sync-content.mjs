@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REPO = path.resolve(ROOT, '..');
-const SRC_CONTENT = path.join(REPO, 'apps', 'mobile', 'content');
+const SRC_CONTENT = path.join(REPO, 'content');
 const DST_DATA = path.join(ROOT, 'public', 'data');
 const DST_ASSETS = path.join(ROOT, 'public', 'assets');
 
@@ -40,8 +40,8 @@ const assetCopies = [
   [path.join(REPO, 'icons', 'icon-192.png'), path.join(DST_ASSETS, 'icon-192.png')],
   [path.join(REPO, 'icons', 'icon-512.png'), path.join(DST_ASSETS, 'icon-512.png')],
   [path.join(REPO, 'icons', 'icon-maskable-512.png'), path.join(DST_ASSETS, 'icon-maskable-512.png')],
-  [path.join(REPO, 'apps', 'mobile', 'assets', 'images', 'a-decade-apart-cover.jpg'), path.join(DST_ASSETS, 'cover-a-decade-apart.jpg')],
-  [path.join(REPO, 'apps', 'mobile', 'assets', 'images', 'baker-street-cover.jpg'), path.join(DST_ASSETS, 'cover-baker-street.jpg')],
+  [path.join(REPO, 'content', 'covers', 'a-decade-apart-cover.jpg'), path.join(DST_ASSETS, 'cover-a-decade-apart.jpg')],
+  [path.join(REPO, 'content', 'covers', 'baker-street-cover.jpg'), path.join(DST_ASSETS, 'cover-baker-street.jpg')],
 ];
 
 for (const [src, dst] of assetCopies) {

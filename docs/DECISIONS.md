@@ -39,3 +39,8 @@
 
 - **决定了什么**：iOS 轻壳 2.0.0（build 7）由本机 xcodebuild + 手动签名（`app/scripts/ios/ensure-signing.mjs` 出 App Store 描述文件）打包，altool 上传，ASC API 建 2.0.0 版本、填更新说明、补年龄分级新字段 `socialMedia=false`、挂构建并送审，状态 `WAITING_FOR_REVIEW`，过审后自动发布。新建 `shells/ios/project.yml`（xcodegen）+ 图标 + Apple 登录 entitlements；1.0 支持 iPad，更新必须继续支持（Apple 90101），所以是 iPhone + iPad，iPad 截图沿用 1.0。
 - **为什么**：JOSHUA「把两个新版提交 App Store 和 Google Play」。安卓不在 Google Play 上（两个 App 都从没上过 Play，本机也没有 Play 上架凭据），见 OPEN-ITEMS。
+
+### 全系列只留邮箱登录，去掉 Apple / Google（2026-12-01）
+
+- **决定了什么**：Web、Worker、iOS/Android 轻壳全部删掉第三方登录（按钮、原生 AuthenticationServices / 系统认证会话、Apple 登录 entitlement、`/api/auth/apple`）。老用户按邮箱登录落到原账号（D1 `users` 按 email 唯一，测试覆盖）；`apple_sub` 等旧字段保留不删。在审的 iOS 2.0.0 撤回，换成去掉 Apple 登录的 build 8 重新送审。
+- **为什么**：JOSHUA「只留邮箱登录，其它APP也是」「全部只留邮箱」。

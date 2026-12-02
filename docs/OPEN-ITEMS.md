@@ -9,7 +9,8 @@
 
 - **现状**：v2（unlearn.joshlabs.app，Web 内核 + Worker，轻壳 App 也用它）已改成标准做法。还剩两处旧登录：① `apps/mobile`（Expo，Supabase 验证码）；② joshlabs.app 上线着的旧网页版《十年之约》`00JoshLabs/unlearn-english/a-decade-apart/auth.js`——**纯 Supabase magic link，没有验证码**，点链接那台设备登进，用的是 JoshMoney / Selah 共用的 Supabase 项目。
 - **影响**：旧版用户登录体验不一致；② 在公司邮箱下会被安全扫描预先点掉链接。
-- **要 JOSHUA 决定**：推荐 ① 不改、随旧 App 淘汰；② **把旧网页版的登录入口改成跳转 unlearn.joshlabs.app**（或整页 301 到 v2），不在共用 Supabase 上另建 Edge Function。选后者要确认旧网页版的 Supabase 存档是否需要迁到 D1。
+- **2026-12-01 ② 已做**（JOSHUA「按你推荐的做，旧网页版跳转到新版」）：joshlabs.app `/unlearn-english/*` 和 Pages 项目 `unlearn-eng.pages.dev/*` 全部 301 到 unlearn.joshlabs.app，门户首页磁贴也改指新版；旧网页版 Supabase 云存档未迁（新版从零开始）。
+- **剩 ①**：`apps/mobile` 不改，随旧 App 淘汰。
 
 ## 已关闭
 

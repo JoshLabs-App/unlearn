@@ -16,7 +16,11 @@
 - **决定了什么**：按 JoshLabs 标准（`~/Desktop/APP/skills/joshlabs-dev/references/email-link-login.md`，样板 Cabinet-X D-266）改 v2 Web 内核 + Worker 的邮箱登录：`/api/auth/request-code` 照旧发 6 位码，同时建等待记录、回 `pendingId` + 两位配对数 `pick`；邮件里加「确认登录」按钮 → `/api/auth/confirm#t=…` 确认页三选一，点对后原窗口（`verify-code` 带 `pendingId` 每 2 秒轮询）自动登进，点错整条作废；6 位码兜底保留。实现 `worker/src/email-link-login.ts`，测试 `worker/src/email-link-login.test.ts`（`node --test`）。旧 Expo 版 `apps/mobile` 与 joshlabs.app 上的旧网页版《十年之约》（Supabase）不改，见 OPEN-ITEMS。
 - **为什么**：JOSHUA 2026-12-01 定全系统一；数字只在确认页不在邮件里（防邮件扫描预开），三选一点错作废（防钓鱼）；新字段全可选，原生轻壳 / 旧客户端用验证码照常能登。
 
-## 已作废
+### 旧网页版《十年之约》停用，整体 301 到新版（2026-12-01）
+
+- **决定了什么**：joshlabs.app `/unlearn-english/*`（00JoshLabs 2dc266a `_redirects`）和 Pages 项目 `unlearn-eng` 整站 301 到 `https://unlearn.joshlabs.app/`；门户首页磁贴改指新版。旧版 Supabase 存档不迁。
+- **为什么**：旧版是纯 Supabase magic link（点链接的设备登进、无验证码），不符合邮箱确认登录标准；在共用 Supabase 上另建一套不划算。JOSHUA「按你推荐的做」。
+
 
 ### 三个英语 App 各自的定位写成了跨项目文档，不合并成一个 App（2026-09-18）
 

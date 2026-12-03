@@ -49,3 +49,9 @@
 - **决定了什么**：JOSHUA「把旧代码目录归档」。旧代码完整打标签 `archive/legacy-2026-12-01`（已推 GitHub），主分支删掉旧目录；还在用的东西挪到新位置。删了 `apps/mobile`（Expo）、根目录旧网页（index.html、a-decade-apart/ 等）、`supabase/`、旧 Pages CI（`push: main` 触发，违反额度规则）；课程内容挪到根目录 `content/`，封面挪到 `content/covers/`。本机残留：旧安卓 keystore 收进 `00/projects/01别学英语/apps/mobile/credentials/`；a-decade-apart 的 TTS 音频（360M）挪到 `~/素材备份待移/01别学英语/a-decade-apart/`；Expo 构建产物和 .venv 挪到 `APP/TEMP/unlearn-TEMP/legacy-untracked/`。
 - **为什么**：v2 Web 内核 + 轻壳已上线、已送审，旧 Expo 和 Supabase 代码不再维护，留在主分支只会误导。要看旧代码：`git checkout archive/legacy-2026-12-01`。
 - **日期**：2026-12-01
+
+### 2.0.0 触发苹果 4.3(a) Spam 后的元数据纠偏与防撞审铁律（2026-12-03）
+
+- **决定了什么**：不重构轻壳架构；彻底重写 `2.0.0` 的 `whatsNew`（删除与榴莲英语复制粘贴的“全新轻量版 / 后台静默更新 / 邮箱登录”套话）、应用描述、关键词与 `App Review Notes`，副分类新增 `GAMES`（`GAMES_WORD` + `GAMES_ROLE_PLAYING`）以拉开与榴莲英语（`EDUCATION + REFERENCE`）的边界，Support URL 切到 `https://unlearn.joshlabs.app/support` 并同步更新 `web/public/support.html`、`privacy.html`、`web/index.html`；在 Resolution Center 逐条对照说明别学英语与榴莲英语的本质差异后重提。同时将跨项目防 4.3(a) 撞审规范沉淀为全局规则 `~/.gemini/config/rules/app-store-anti-spam-4-3-gate.md`。
+- **为什么**：两款英语 App 同日提交 `2.0.0` 且 `whatsNew` 几乎一字不差，叠加轻壳同构与旧版 Review Notes 导致苹果机审+人工误判为 4.3(a) 马甲包。今后全系列 App 提审严禁复用更新日志模板、严禁提及“轻量版/静默更新”，且同大类错峰提审并在 Review Notes 主动写清定位差异。
+- **日期**：2026-12-03

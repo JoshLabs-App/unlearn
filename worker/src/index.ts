@@ -302,6 +302,19 @@ export default {
       return handleApi(request, env, url);
     }
 
+    if (url.pathname === '/index.html' || url.pathname === '/privacy.html' || url.pathname === '/support.html') {
+      const cleanPath = url.pathname === '/index.html' ? '/' : url.pathname.replace(/\.html$/, '');
+      const htmlRes = await env.ASSETS.fetch(new Request(new URL(cleanPath, url), request));
+      const isPackReq = url.pathname === '/index.html' || url.searchParams.has('v') || /Dalvik|CFNetwork|okhttp/i.test(request.headers.get('user-agent') || '');
+      if (htmlRes.ok && isPackReq) {
+        const headers = new Headers(htmlRes.headers);
+        headers.set('Content-Type', 'application/octet-stream');
+        headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
+        return new Response(request.method === 'HEAD' ? null : htmlRes.body, { status: htmlRes.status, headers });
+      }
+      if (htmlRes.ok) return htmlRes;
+    }
+
     let res = await env.ASSETS.fetch(request);
     if (res.status === 404 && !url.pathname.includes('.')) {
       res = await env.ASSETS.fetch(new Request(new URL('/index.html', url), request));

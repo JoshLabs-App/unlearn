@@ -32,3 +32,5 @@ cd worker && NODE_OPTIONS="--import=file://$HOME/bin/cf-wrangler-net.mjs --no-ne
 
 1. 如需上架新版 iOS / Android 原生轻壳，基于 `shells/ios/UnlearnShell` 和 `shells/android` 出正式签名包（后续日常 99% 业务与界面更新仅需部署 `worker/` 即可由 `PackStore` 后台静默热更）。
 2. 如需给旧版 `apps/mobile` 仍在线上的老用户做数据迁出，可在后续按需执行。
+
+- 每晚速度体检（2026-12-04）：`scripts/speed-check.mjs`（公用 `~/bin/speed-lib.mjs`）由 `~/bin/speed-nightly.mjs` 每晚 02:30 调用，结果在 `docs/perf/nightly/`。

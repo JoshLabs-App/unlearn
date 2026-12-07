@@ -7,7 +7,7 @@
 
 ### 品牌更名为「游戏化学英语」并焕新掌上游戏机多端图标（2026-12-06）
 
-- **决定了什么**：对外中文品牌名统一更名为「游戏化学英语」（纯中文，不强加英文副标），并全面启用 AI 定制的「掌上英语游戏机」作为全端（Web / PWA / iOS / Android）应用图标与 `favicon.ico`；保留既有线上域名（`unlearn.joshlabs.app`）、Worker（`unlearn-english-web`）、D1 数据库（`unlearn-sync`）、原生包名（`com.unlearn.decadeapart`）、URL Scheme（`unlearn`）及本地目录名不变。
+- **决定了什么**：对外中文品牌名统一更名为「游戏化学英语」（纯中文，不强加英文副标），并全面启用 AI 定制的「掌上英语游戏机」作为全端（Web / PWA / iOS / Android）应用图标与 `favicon.ico`；保留既有线上域名（`unlearn.joshlabs.app`）、Worker（`unlearn-english-web`）、D1 数据库（`unlearn-sync`）、原生包名（`com.unlearn.decadeapart`）、URL Scheme（`unlearn`）及本地目录名不变。同日编译安装至真机（iOS `2.0.0 build 9`、Android `2.0.2 versionCode 4`），并在 App Store Connect 撤回旧审后将 `2.0.0 (build 9)` 以「游戏化学英语」及刷新后的合规元数据重新送审（`WAITING_FOR_REVIEW`）。
 - **为什么**：突出剧情闯关与「玩中学」的游戏化定位，同时防止改动包名或域名影响老用户云端存档与应用商店覆盖更新。
 
 ### 全面对齐 OpenBizBooks / 榴莲英语 v2.0 架构：10% 原生轻壳 + 90% Vite 静态内核 + 纯 Cloudflare D1（2026-11-28）

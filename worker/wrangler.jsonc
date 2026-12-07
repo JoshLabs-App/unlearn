@@ -24,6 +24,6 @@
   ],
   "vars": {
     "APP_ORIGIN": "https://unlearn.joshlabs.app",
-    "MAIL_FROM": "别学英语 <login@joshlabs.app>"
+    "MAIL_FROM": "游戏化学英语 <login@joshlabs.app>"
   }
 }

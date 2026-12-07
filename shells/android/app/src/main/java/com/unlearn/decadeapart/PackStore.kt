@@ -13,7 +13,7 @@ import java.util.UUID
 import java.util.concurrent.Executors
 
 /**
- * 别学英语 Android 离线包托管与静默增量热更新（与 iOS PackStore / OpenBizBooks 同构）
+ * 游戏化学英语 Android 离线包托管与静默增量热更新（与 iOS PackStore / OpenBizBooks 同构）
  */
 class PackStore(private val context: Context) : WebViewAssetLoader.PathHandler {
     companion object {

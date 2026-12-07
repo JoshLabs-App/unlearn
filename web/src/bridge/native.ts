@@ -1,5 +1,5 @@
 /**
- * 别学英语（Unlearn English）· 唯一跨端桥接契约（Web ↔ iOS WKWebView ↔ Android WebView）
+ * 游戏化学英语 · 唯一跨端桥接契约（Web ↔ iOS WKWebView ↔ Android WebView）
  * 与 docs/THIN-SHELL-CONTRACT.md 及 web/scripts/check-contracts.mjs 强一致。
  */
 

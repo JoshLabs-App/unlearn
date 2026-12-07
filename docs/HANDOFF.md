@@ -1,11 +1,11 @@
-# 01Unlearn-English · 交接文档
+# 游戏化学英语 · 交接文档
 
-_最后更新：2026-11-28_
+_最后更新：2026-12-06_
 
 ## 当前状态
 
-已完成对标 OpenBizBooks / 01榴莲英语 v2.0 的全栈架构升级：
-- **90% 唯一 Vite 静态内核（`web/`）**：React 19 + TypeScript + Vite 6 + `react-router-dom`，完整移植 `01别学英语` 游戏引擎（95 章《十年之约》+《贝克街侦探》、诚实词汇统计、三选一动态干扰项、主动+被动复习队列、闪回与拼词确认、连胜/连胜冻结、爱心、成就、多书架、R2 原声朗读与词典）。
+已完成对标 OpenBizBooks / 01榴莲英语 v2.0 的全栈架构升级，并于 2026-12-06 完成品牌升级为「游戏化学英语」及掌上游戏机多端图标焕新：
+- **90% 唯一 Vite 静态内核（`web/`）**：React 19 + TypeScript + Vite 6 + `react-router-dom`，完整移植 `游戏化学英语`（原 `01别学英语`）游戏引擎（95 章《十年之约》+《贝克街侦探》、诚实词汇统计、三选一动态干扰项、主动+被动复习队列、闪回与拼词确认、连胜/连胜冻结、爱心、成就、多书架、R2 原声朗读与词典）。
 - **10% 原生轻壳（`shells/ios/UnlearnShell` + `shells/android`）**：
   - iOS：SwiftUI + `WKWebView` + `WKURLSchemeHandler` (`unlearn://app/`) + `PackStore.swift`（0ms 离线秒开 + SHA-256 增量热更 + `installedOnBuiltinId` 防倒挂）+ Sign in with Apple + 原生触觉反馈。
   - Android：Kotlin + `WebView` + `WebViewAssetLoader` (`https://appassets.androidplatform.net/`) + `PackStore.kt` + 安全区 CSS 变量注入 + 原生触觉反馈。

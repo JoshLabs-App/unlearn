@@ -2,7 +2,7 @@ import CryptoKit
 import Foundation
 import os
 
-/// 别学英语 iOS 离线包托管与静默增量热更新（与 OpenBizBooks / 榴莲英语同构）
+/// 游戏化学英语 iOS 离线包托管与静默增量热更新（与 OpenBizBooks / 榴莲英语同构）
 final class PackStore {
     static let shared = PackStore()
     static let supportedHostProtocol = 1

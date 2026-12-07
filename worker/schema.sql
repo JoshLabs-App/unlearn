@@ -1,4 +1,4 @@
--- 别学英语（Unlearn English）· Cloudflare D1 账号、存档与排行榜表结构（零 Supabase）
+-- 游戏化学英语 · Cloudflare D1 账号、存档与排行榜表结构（零 Supabase）
 -- 建表：npx wrangler d1 execute unlearn-sync --remote --file=schema.sql
 
 CREATE TABLE IF NOT EXISTS users (

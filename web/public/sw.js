@@ -1,4 +1,4 @@
-// 别学英语 PWA Service Worker（仅浏览器端注册，原生壳内不注册）
+// 游戏化学英语 PWA Service Worker（仅浏览器端注册，原生壳内不注册）
 const CACHE_NAME = 'unlearn-static-v2';
 
 self.addEventListener('install', () => {

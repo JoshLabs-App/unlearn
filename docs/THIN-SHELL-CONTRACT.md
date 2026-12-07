@@ -1,4 +1,4 @@
-# 别学英语（Unlearn English）· 五端轻壳与静态内核双向契约
+# 游戏化学英语 · 五端轻壳与静态内核双向契约
 
 > 对齐 OpenBizBooks 与 01榴莲英语 v2.0 架构：10% 原生轻壳（iOS SwiftUI + Android Kotlin）+ 90% 唯一 Vite 纯静态离线内核 + 纯 Cloudflare Worker & D1（零 Supabase）。
 

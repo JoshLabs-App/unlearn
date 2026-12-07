@@ -1,5 +1,5 @@
 /**
- * 别学英语（Unlearn English）· Cloudflare Worker（Static Assets + D1 账号、存档与排行榜 API）
+ * 游戏化学英语 · Cloudflare Worker（Static Assets + D1 账号、存档与排行榜 API）
  * - 静态托管 web/dist 到 https://unlearn.joshlabs.app
  * - /pack-manifest.json 与 /web-version.json 强制 Cache-Control: no-store
  * - /api/* 提供邮箱登录（确认链接 + 验证码，全系列只留邮箱）、跨设备存档同步、公开排行榜与自助删号（纯 Cloudflare）
@@ -96,14 +96,14 @@ async function sendEmailCode(email: string, code: string, env: Env, confirmUrl: 
     console.warn(`[unlearn-api] RESEND_API_KEY missing; code for ${email}: ${code} confirm: ${confirmUrl}`);
     return;
   }
-  const from = env.MAIL_FROM || '别学英语 <login@joshlabs.app>';
+  const from = env.MAIL_FROM || '游戏化学英语 <login@joshlabs.app>';
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       from,
       to: email,
-      ...loginEmail('别学英语', code, confirmUrl),
+      ...loginEmail('游戏化学英语', code, confirmUrl),
     }),
   });
   if (!res.ok) {
@@ -195,7 +195,7 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
   }
 
   // 确认页、取三个数、点一个（不回 pick）
-  if (request.method === 'GET' && url.pathname === '/api/auth/confirm') return renderConfirmPage('别学英语', 'Unlearn English');
+  if (request.method === 'GET' && url.pathname === '/api/auth/confirm') return renderConfirmPage('游戏化学英语', '游戏化学英语');
   if (request.method === 'POST' && url.pathname === '/api/auth/link-info') {
     const body = (await request.json().catch(() => null)) as { token?: string } | null;
     return json(await linkInfo(db, String(body?.token ?? '')), 200, origin);

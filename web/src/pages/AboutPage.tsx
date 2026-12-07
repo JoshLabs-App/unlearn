@@ -15,14 +15,23 @@ export function AboutPage() {
       </div>
 
       <div>
-        <div className="shelf-tag" style={{ letterSpacing: 2, marginBottom: 6 }}>
-          为什么做这个 APP
+        <div className="inline-row" style={{ gap: 14, alignItems: 'center' }}>
+          <img
+            src="/assets/icon-192.png"
+            alt="游戏化学英语"
+            style={{ width: 56, height: 56, borderRadius: 14, flexShrink: 0 }}
+          />
+          <div>
+            <div className="shelf-tag" style={{ letterSpacing: 2, marginBottom: 4 }}>
+              为什么做这个 APP
+            </div>
+            <h1 className="page-title" style={{ fontSize: 32 }}>
+              游戏化学英语
+            </h1>
+          </div>
         </div>
-        <h1 className="page-title" style={{ fontSize: 32 }}>
-          别学英语
-        </h1>
-        <div style={{ fontSize: 17, fontWeight: 600, color: 'var(--accent)', marginTop: 6 }}>
-          别学了，来读故事就行。
+        <div style={{ fontSize: 17, fontWeight: 600, color: 'var(--accent)', marginTop: 10 }}>
+          像玩故事游戏一样，自然学会英语。
         </div>
       </div>
 

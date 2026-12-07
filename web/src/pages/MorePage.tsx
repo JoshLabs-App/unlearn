@@ -205,7 +205,7 @@ export function MorePage() {
         <button type="button" className="entry-card" onClick={() => navigate('/about')}>
           <span style={{ fontSize: 24 }}>💡</span>
           <div style={{ flex: 1 }}>
-            <div style={{ fontSize: 15, fontWeight: 700 }}>为什么做「别学英语」</div>
+            <div style={{ fontSize: 15, fontWeight: 700 }}>为什么做「游戏化学英语」</div>
             <div className="muted" style={{ fontSize: 12 }}>
               我们的理念，和这个 App 想解决的问题
             </div>

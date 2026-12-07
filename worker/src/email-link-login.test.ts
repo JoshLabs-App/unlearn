@@ -120,3 +120,21 @@ test('只留邮箱：Apple / Google 老用户用同一邮箱登录仍是原账�
     assert.ok(!(await r.text()).includes('"token"'));
   }
 });
+
+test('Resend 返回 401 时捕获异常并返回带 CORS 头的 502 email_send_failed', async () => {
+  const env = { DB: makeD1(), RESEND_API_KEY: 're_test_invalid' };
+  const origFetch = globalThis.fetch;
+  const origError = console.error;
+  globalThis.fetch = (async () => new Response('{"message":"API key is invalid"}', { status: 401 })) as typeof fetch;
+  console.error = () => {};
+  try {
+    const r = await call(env, '/api/auth/request-code', { email: 'user@example.com' });
+    assert.equal(r.status, 502);
+    assert.ok(r.headers.get('access-control-allow-origin'));
+    const j: any = await r.json();
+    assert.deepEqual(j, { error: 'email_send_failed' });
+  } finally {
+    globalThis.fetch = origFetch;
+    console.error = origError;
+  }
+});

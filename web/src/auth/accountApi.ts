@@ -63,7 +63,12 @@ async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
       const res = await fetch(url, { ...init, headers });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error((data as { error?: string }).error || `http_${res.status}`);
+        const err = new Error((data as { error?: string }).error || `http_${res.status}`);
+        if (res.status >= 400 && res.status < 500) {
+          lastErr = err;
+          break;
+        }
+        throw err;
       }
       return data as T;
     } catch (e) {

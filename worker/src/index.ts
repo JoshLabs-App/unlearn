@@ -91,21 +91,26 @@ async function requireSession(request: Request, db: D1Database) {
 }
 
 async function sendEmailCode(email: string, code: string, env: Env, confirmUrl: string): Promise<void> {
-  if (!env.RESEND_API_KEY) {
+  const apiKey = env.RESEND_API_KEY?.trim();
+  if (!apiKey) {
     console.warn(`[unlearn-api] RESEND_API_KEY missing; code for ${email}: ${code} confirm: ${confirmUrl}`);
     return;
   }
   const from = env.MAIL_FROM || '别学英语 <login@joshlabs.app>';
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
-    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+    headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       from,
       to: email,
       ...loginEmail('别学英语', code, confirmUrl),
     }),
   });
-  if (!res.ok) throw new Error(`resend_failed_${res.status}`);
+  if (!res.ok) {
+    const detail = (await res.text().catch(() => '')).slice(0, 200);
+    console.error(`[unlearn-api] resend_failed_${res.status}: ${detail}`);
+    throw new Error(`resend_failed_${res.status}`);
+  }
 }
 
 async function signInEmailUser(db: D1Database, email: string, deviceLabel: string, now: number) {
@@ -181,7 +186,11 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
     // 邮件「确认登录」：建等待记录，原页面拿 pendingId 轮询、屏幕显示 pick
     const link = await createEmailLink(db, email, describeDevice(request), now);
     const base = (env.APP_ORIGIN || url.origin).replace(/\/$/, '');
-    await sendEmailCode(email, code, env, `${base}/api/auth/confirm#t=${link.linkToken}`);
+    try {
+      await sendEmailCode(email, code, env, `${base}/api/auth/confirm#t=${link.linkToken}`);
+    } catch {
+      return json({ error: 'email_send_failed' }, 502, origin);
+    }
     return json({ ok: true, expiresInSec: 600, pendingId: link.pendingId, pick: link.pick }, 200, origin);
   }
 

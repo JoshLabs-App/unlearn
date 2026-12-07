@@ -3,6 +3,28 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 
+function formatAuthError(raw: string, fallback: string): string {
+  switch (raw) {
+    case 'invalid_email':
+      return '邮箱格式不正确，请检查后重试';
+    case 'email_send_failed':
+      return '登录邮件发送失败，请稍后重试';
+    case 'code_expired':
+      return '验证码已过期，请重新发送登录邮件';
+    case 'code_mismatch':
+      return '验证码不正确，请重新输入';
+    case 'too_many_attempts':
+      return '尝试次数过多，请重新发送登录邮件';
+    case 'invalid_input':
+      return '请输入有效的邮箱和 6 位数字验证码';
+    default:
+      if (raw === 'network_error' || raw.includes('Failed to fetch') || raw.startsWith('http_5')) {
+        return '网络或服务暂时异常，请稍后重试';
+      }
+      return fallback;
+  }
+}
+
 export function AccountPage() {
   const navigate = useNavigate();
   const { user, sendCode, pollLink, verifyCode, logout, removeAccount } = useAuth();
@@ -49,7 +71,7 @@ export function AccountPage() {
       setLinkExpired(false);
       setStep('code');
     } catch (e) {
-      setError(e instanceof Error ? e.message : '发送失败，请检查邮箱格式');
+      setError(formatAuthError(e instanceof Error ? e.message : '', '发送失败，请检查邮箱格式'));
     } finally {
       setBusy(false);
     }
@@ -62,7 +84,7 @@ export function AccountPage() {
       await verifyCode(email.trim(), code.trim());
       navigate('/more');
     } catch (e) {
-      setError(e instanceof Error ? e.message : '验证码不正确或已过期');
+      setError(formatAuthError(e instanceof Error ? e.message : '', '验证码不正确或已过期'));
     } finally {
       setBusy(false);
     }

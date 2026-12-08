@@ -25,8 +25,10 @@ _最后更新：2026-12-06_
 
 ```bash
 cd web && npm run check && npm run build && npm run sync:shells
-cd worker && NODE_OPTIONS="--import=file://$HOME/bin/cf-wrangler-net.mjs --no-network-family-autoselection" npx wrangler deploy
+cd worker && NODE_OPTIONS="--import=file://$HOME/bin/cf-wrangler-net.mjs --no-network-family-autoselection" npm run deploy
 ```
+
+`npm run deploy` = 发布前速度 / 版面门禁（`scripts/perf-gate.mjs`，公用 `~/bin/perf-gate-lib.mjs`，上限 `scripts/perf-budgets.json`，水位线只降不升、调高要 JOSHUA 原话）+ `wrangler deploy`；不要再直接 `npx wrangler deploy` 绕过门禁（2026-12-08）。
 
 ## 下一步
 

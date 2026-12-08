@@ -5,6 +5,12 @@
 
 ## 待决
 
+### O-1 学习页电脑版首屏 1113KB，超客户页 500KB 标准（存量超标，2026-12-08 立）
+
+- **现状**：2026-12-08 接入发布前速度 / 版面门禁时实测，学习页 `/` 手机 126KB、电脑 1113KB；电脑宽度一打开就拉 `data/game-content.json` 450KB + `data/remote-audio-manifest.json` 351KB。已在 `scripts/perf-budgets.json` 标「存量超标: O-1」，只卡水位线（不许再变重）。时间都在标准内。
+- **影响**：电脑首屏多下 0.6MB，宽带下影响小。
+- **需要 Josh 决定**：无产品取舍，代理接着做——两份 JSON 按需加载 / 按课拆分，修完删 `存量超标` 字段并 `node scripts/perf-gate.mjs --tighten`。
+
 ### 旧客户端的邮箱登录没套「邮件确认 + 三选一」（2026-12-01）
 
 - **现状**：v2（unlearn.joshlabs.app，Web 内核 + Worker，轻壳 App 也用它）已改成标准做法。还剩两处旧登录：① `apps/mobile`（Expo，Supabase 验证码）；② joshlabs.app 上线着的旧网页版《十年之约》`00JoshLabs/unlearn-english/a-decade-apart/auth.js`——**纯 Supabase magic link，没有验证码**，点链接那台设备登进，用的是 JoshMoney / Selah 共用的 Supabase 项目。
